@@ -64,6 +64,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     localStorage.removeItem('kesempatankita_token');
     localStorage.removeItem('kesempatankita_user');
+    localStorage.removeItem('kesempatankita_applications');
+    window.dispatchEvent(new Event('kesempatankita:logout'));
   };
 
   const openAuthModal = () => setIsAuthModalOpen(true);

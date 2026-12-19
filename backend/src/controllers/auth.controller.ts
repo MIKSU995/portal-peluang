@@ -1,156 +1,161 @@
 // backend/src/controllers/auth.controller.ts
 import { Request, Response } from 'express';
+import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { z } from 'zod';
-import { prisma } from '../lib/prisma';
+import { AuthenticatedRequest } from '../middlewares/auth.middleware';
 
-const registerSchema = z.object({
-  email: z.string().email('Format email tidak valid'),
-  password: z.string().min(8, 'Password minimal 8 karakter'),
-  name: z.string().min(2, 'Nama minimal 2 karakter'),
-  university: z.string().optional(),
-  majorId: z.string().optional(),
-});
+const prisma = new PrismaClient();
+const JWT_SECRET = process.env.JWT_SECRET || 'kesempatankita-super-secret-key-2026';
 
-const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string(),
-});
-
-const generateToken = (userId: string, email: string, role: string) => {
-  const secret = process.env.JWT_SECRET || 'super-secure-jwt-secret-kesempatankita-2026';
-  return jwt.sign({ id: userId, email, role }, secret, { expiresIn: '7d' });
-};
-
-const setAuthCookie = (res: Response, token: string) => {
-  res.cookie('token', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 hari
-    path: '/',
-  });
-};
-
+// 1. POST /api/v1/auth/register
 export const register = async (req: Request, res: Response) => {
   try {
-    const parsed = registerSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({ errors: parsed.error.flatten().fieldErrors });
-    }
+    const { email, password, name, university, role } = req.body;
 
-    const { email, password, name, university, majorId } = parsed.data;
+    if (!email || !password || !name) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Nama, email, dan password wajib diisi.',
+      });
+    }
 
     const existingUser = await prisma.user.findUnique({ where: { email } });
     if (existingUser) {
-      return res.status(409).json({ message: 'Email sudah terdaftar. Silakan login.' });
+      return res.status(400).json({
+        status: 'error',
+        message: 'Email sudah terdaftar. Silakan gunakan email lain atau langsung masuk.',
+      });
     }
 
-    const passwordHash = await bcrypt.hash(password, 12);
+    const hashedPassword = await bcrypt.hash(password, 10);
+
     const user = await prisma.user.create({
       data: {
         email,
-        passwordHash,
+        passwordHash: hashedPassword,
         name,
-        university,
-        majorId: majorId || null,
+        university: university || 'Universitas Esa Unggul',
+        role: role === 'ADMIN' ? 'ADMIN' : 'STUDENT',
       },
+    });
+
+    const token = jwt.sign(
+      { userId: user.id, id: user.id, email: user.email, role: user.role },
+      JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+
+    return res.status(201).json({
+      status: 'success',
+      message: 'Registrasi berhasil!',
+      data: {
+        token,
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          university: user.university,
+        },
+      },
+    });
+  } catch (error: any) {
+    console.error('Registration Error Details:', error);
+    return res.status(500).json({
+      status: 'error',
+      message: error?.message || 'Gagal melakukan registrasi user',
+    });
+  }
+};
+
+// 2. POST /api/v1/auth/login
+export const login = async (req: Request, res: Response) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Email dan password wajib diisi.',
+      });
+    }
+
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (!user) {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Email atau password salah.',
+      });
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
+    if (!isPasswordValid) {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Email atau password salah.',
+      });
+    }
+
+    const token = jwt.sign(
+      { userId: user.id, id: user.id, email: user.email, role: user.role },
+      JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+
+    return res.status(200).json({
+      status: 'success',
+      message: 'Login berhasil!',
+      data: {
+        token,
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          university: user.university,
+        },
+      },
+    });
+  } catch (error: any) {
+    console.error('Login Error Details:', error);
+    return res.status(500).json({
+      status: 'error',
+      message: error?.message || 'Gagal melakukan proses login',
+    });
+  }
+};
+
+// 3. GET /api/v1/auth/me (Protected Route)
+export const getMe = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ status: 'error', message: 'Unauthorized' });
+    }
+
+    const userId = req.user.id || req.user.userId;
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
       select: {
         id: true,
-        email: true,
         name: true,
-        university: true,
+        email: true,
         role: true,
+        university: true,
+        majorId: true,
         createdAt: true,
       },
     });
 
-    const token = generateToken(user.id, user.email, user.role);
-    setAuthCookie(res, token);
-
-    return res.status(201).json({
-      message: 'Registrasi berhasil',
-      user,
-    });
-  } catch (error) {
-    console.error('Register error:', error);
-    return res.status(500).json({ message: 'Terjadi kesalahan internal server' });
-  }
-};
-
-export const login = async (req: Request, res: Response) => {
-  try {
-    const parsed = loginSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({ errors: parsed.error.flatten().fieldErrors });
-    }
-
-    const { email, password } = parsed.data;
-    const user = await prisma.user.findUnique({ where: { email } });
-
     if (!user) {
-      return res.status(401).json({ message: 'Kombinasi email atau password salah' });
+      return res.status(404).json({ status: 'error', message: 'User tidak ditemukan' });
     }
 
-    const isMatch = await bcrypt.compare(password, user.passwordHash);
-    if (!isMatch) {
-      return res.status(401).json({ message: 'Kombinasi email atau password salah' });
-    }
-
-    const token = generateToken(user.id, user.email, user.role);
-    setAuthCookie(res, token);
-
-    return res.status(200).json({
-      message: 'Login berhasil',
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        university: user.university,
-        role: user.role,
-      },
+    return res.status(200).json({ status: 'success', data: user });
+  } catch (error: any) {
+    return res.status(500).json({
+      status: 'error',
+      message: error?.message || 'Gagal mengambil data profil',
     });
-  } catch (error) {
-    console.error('Login error:', error);
-    return res.status(500).json({ message: 'Terjadi kesalahan internal server' });
   }
 };
-
-export const logout = async (_req: Request, res: Response) => {
-  res.clearCookie('token', {
-    httpOnly: true,
-    sameSite: 'lax',
-    path: '/',
-  });
-  return res.status(200).json({ message: 'Logout berhasil' });
-};
-
-export const getMe = async (req: Request, res: Response) => {
-  try {
-    if (!req.user) {
-      return res.status(401).json({ message: 'Tidak terotentikasi' });
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { id: req.user.id },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        university: true,
-        role: true,
-        major: { select: { id: true, name: true, category: true } },
-      },
-    });
-
-    if (!user) {
-      return res.status(404).json({ message: 'User tidak ditemukan' });
-    }
-
-    return res.status(200).json({ user });
-  } catch (error) {
-    return res.status(500).json({ message: 'Terjadi kesalahan internal server' });
-  }
-};
-

@@ -23,11 +23,19 @@ export const getTeamPosts = async (req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' },
     });
 
-    const formatted = posts.map(p => ({
-      ...p,
-      neededRoles: JSON.parse(p.neededRoles || '[]'),
-      opportunityTitle: p.opportunity.title
-    }));
+    const formatted = posts.map((p: any) => {
+      let roles: string[] = [];
+      try {
+        roles = Array.isArray(p.neededRoles) ? p.neededRoles : JSON.parse(p.neededRoles || '[]');
+      } catch {
+        roles = typeof p.neededRoles === 'string' ? [p.neededRoles] : [];
+      }
+      return {
+        ...p,
+        neededRoles: roles,
+        opportunityTitle: p.opportunity?.title || '',
+      };
+    });
 
     return res.status(200).json(formatted);
   } catch (error) {

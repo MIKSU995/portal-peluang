@@ -1,11 +1,17 @@
+// backend/prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
-generator client {
-  provider      = "prisma-client-js"
-  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+enum Role {
+  STUDENT
+  ADMIN
 }
 
 enum OpportunityCategory {
@@ -23,68 +29,76 @@ enum OpportunityStatus {
 }
 
 model User {
-  id           String            @id @default(uuid())
-  email        String            @unique
-  passwordHash String
-  name         String
-  role         String            @default("STUDENT")
-  majorId      String?
-  university   String?
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
+  id            String            @id @default(uuid())
+  email         String            @unique
+  passwordHash  String
+  name          String
+  role          String            @default("STUDENT")
+  majorId       String?
+  university    String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
 
-  major        Major?            @relation(fields: [majorId], references: [id])
-  bookmarks    Bookmark[]
-  applications UserApplication[]
+  major         Major?            @relation(fields: [majorId], references: [id])
+  bookmarks     Bookmark[]
+  notifications Notification[]
+  applications  UserApplication[]
+
+  @@index([email])
 }
 
 model Major {
-  id                String             @id @default(uuid())
-  name              String             @unique
-  code              String?
-  category          String?
-  users             User[]
-  opportunityMajors OpportunityMajor[]
+  id            String             @id @default(uuid())
+  name          String             @unique
+  category      String
+  users         User[]
+  opportunities OpportunityMajor[]
+  createdAt     DateTime           @default(now())
+
+  @@index([category])
+}
+
+model Opportunity {
+  id             String              @id @default(uuid())
+  title          String              @db.VarChar(255)
+  slug           String              @unique @db.VarChar(191)
+  organizer      String              @db.VarChar(191)
+  category       OpportunityCategory
+  description    String              @db.Text
+  requirements   Json?
+  location       String              @default("Remote / Nasional")
+  stipendOrPrize String?
+  sourceUrl      String              @db.Text
+  sourceDomain   String              @db.VarChar(191)
+  contentHash    String              @unique @db.VarChar(191)
+  deadline       DateTime
+  isVerified     Boolean             @default(false)
+  status         OpportunityStatus   @default(ACTIVE)
+  viewsCount     Int                 @default(0)
+
+  majors         OpportunityMajor[]
+  bookmarks      Bookmark[]
+  applications   UserApplication[]
+  teamPosts      TeamPost[]
+
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([category, status])
+  @@index([deadline])
+  @@index([isVerified])
+  @@index([contentHash])
 }
 
 model OpportunityMajor {
   id            String      @id @default(uuid())
   opportunityId String
   majorId       String
-
   opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
   major         Major       @relation(fields: [majorId], references: [id], onDelete: Cascade)
 
   @@unique([opportunityId, majorId])
-}
-
-model Opportunity {
-  id             String              @id @default(uuid())
-  slug           String              @unique
-  title          String
-  organizer      String
-  category       OpportunityCategory @default(MAGANG)
-  status         OpportunityStatus   @default(ACTIVE)
-  isOfficial     Boolean             @default(true)
-  isVerified     Boolean             @default(true)
-  reward         String?
-  stipendOrPrize String?
-  description    String
-  location       String?
-  requirements   String
-  deadline       DateTime
-  link           String              @default("")
-  sourceUrl      String?
-  sourceDomain   String?
-  contentHash    String?             @unique
-  viewsCount     Int                 @default(0)
-  createdAt      DateTime            @default(now())
-  updatedAt      DateTime            @updatedAt
-
-  majors         OpportunityMajor[]
-  bookmarks      Bookmark[]
-  applications   UserApplication[]
-  teamPosts      TeamPost[]
+  @@index([majorId])
 }
 
 model Bookmark {
@@ -98,21 +112,40 @@ model Bookmark {
   opportunity         Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
 
   @@unique([userId, opportunityId])
+  @@index([userId])
+  @@index([opportunityId])
+}
+
+model Notification {
+  id            String      @id @default(uuid())
+  userId        String
+  type          String      @default("INFO")
+  title         String
+  message       String      @db.Text
+  opportunityId String?
+  linkUrl       String?
+  isRead        Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
 }
 
 model UserApplication {
   id            String      @id @default(uuid())
-  userId        String      @default("user-demo")
+  userId        String
   opportunityId String
-  status        String
-  notes         String?
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  status        String      @default("TERKIRIM")
+  appliedAt     DateTime    @default(now())
+  notes         String?     @db.Text
 
-  user          User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
 
   @@unique([userId, opportunityId])
+  @@index([userId])
+  @@index([opportunityId])
 }
 
 model TeamPost {
@@ -120,23 +153,24 @@ model TeamPost {
   opportunityId  String
   leaderName     String
   leaderMajor    String
-  neededRoles    String
-  description    String
-  contactChannel String
+  neededRoles    String      @db.Text
+  description    String?     @db.Text
+  contactChannel String      @default("whatsapp")
   contactValue   String
   createdAt      DateTime    @default(now())
 
   opportunity    Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@index([opportunityId])
 }
 
-model Notification {
+model ScraperLog {
   id            String   @id @default(uuid())
-  userId        String   @default("user-demo")
-  type          String   @default("INFO")
-  title         String
-  message       String
-  opportunityId String?
-  linkUrl       String?
-  isRead        Boolean  @default(false)
+  sourceName    String
+  itemsFound    Int      @default(0)
+  itemsInserted Int      @default(0)
+  itemsSkipped  Int      @default(0)
+  status        String
+  errorDetails  String?  @db.Text
   createdAt     DateTime @default(now())
 }

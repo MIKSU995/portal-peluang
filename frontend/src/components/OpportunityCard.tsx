@@ -1,18 +1,18 @@
-// frontend/src/components/OpportunityCard.tsx
 'use client';
 
 import React from 'react';
 import {
   Calendar, Bookmark, CheckCircle2,
-  GraduationCap, Award, Briefcase, BookOpen, Coins,
-  Flame, ChevronRight, Trophy, Sparkles
+  Award, Briefcase, BookOpen,
+  Flame, ChevronRight, Trophy, MapPin, Building2
 } from 'lucide-react';
-import { Opportunity } from '@/types';
+import { OpportunityItem } from '@/app/page';
 
 interface OpportunityCardProps {
-  opportunity: Opportunity;
-  onBookmarkToggle?: (id: string, newStatus: boolean) => void;
-  onOpenDetails?: (opportunity: Opportunity) => void;
+  opportunity: OpportunityItem;
+  onBookmarkToggle?: (item: OpportunityItem) => void;
+  onOpenDetails?: (opportunity: OpportunityItem) => void;
+  isBookmarked?: boolean;
 }
 
 function getDaysLeft(deadline: string) {
@@ -30,28 +30,28 @@ interface CategoryStyle {
 
 const CATEGORY_CONFIG: Record<string, CategoryStyle> = {
   MAGANG: {
-    badge: 'bg-blue-950/80 text-blue-300 border-blue-700/60',
-    icon: <Briefcase className="w-3 h-3 mr-1 text-blue-400" />,
+    badge: 'bg-blue-950/70 text-blue-300 border-blue-800/60',
+    icon: <Briefcase className="w-3.5 h-3.5 mr-1 text-blue-400" />,
     label: 'Magang',
   },
   BEASISWA: {
-    badge: 'bg-amber-950/60 text-amber-300 border-amber-500/40',
-    icon: <Award className="w-3 h-3 mr-1 text-amber-400" />,
+    badge: 'bg-purple-950/70 text-purple-300 border-purple-800/60',
+    icon: <Award className="w-3.5 h-3.5 mr-1 text-purple-400" />,
     label: 'Beasiswa',
   },
   LOMBA: {
-    badge: 'bg-amber-950/60 text-amber-300 border-amber-500/40',
-    icon: <Trophy className="w-3 h-3 mr-1 text-amber-400" />,
+    badge: 'bg-amber-950/70 text-amber-300 border-amber-800/60',
+    icon: <Trophy className="w-3.5 h-3.5 mr-1 text-amber-400" />,
     label: 'Kompetisi',
   },
   KOMPETISI: {
-    badge: 'bg-amber-950/60 text-amber-300 border-amber-500/40',
-    icon: <Trophy className="w-3 h-3 mr-1 text-amber-400" />,
+    badge: 'bg-amber-950/70 text-amber-300 border-amber-800/60',
+    icon: <Trophy className="w-3.5 h-3.5 mr-1 text-amber-400" />,
     label: 'Kompetisi',
   },
   MBKM: {
-    badge: 'bg-cyan-950/80 text-cyan-300 border-cyan-600/50',
-    icon: <BookOpen className="w-3 h-3 mr-1 text-cyan-400" />,
+    badge: 'bg-emerald-950/70 text-emerald-300 border-emerald-800/60',
+    icon: <BookOpen className="w-3.5 h-3.5 mr-1 text-emerald-400" />,
     label: 'MBKM',
   },
 };
@@ -60,19 +60,20 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   opportunity: opp,
   onBookmarkToggle,
   onOpenDetails,
+  isBookmarked = false,
 }) => {
   const daysLeft = getDaysLeft(opp.deadline);
   
   const normalizedCategory = (opp.category || '').toString().toUpperCase();
   const catCfg: CategoryStyle = CATEGORY_CONFIG[normalizedCategory] || CATEGORY_CONFIG.MAGANG;
   
-  const rewardText = opp.reward || opp.stipendOrPrize;
-  const isOfficialVerified = opp.isVerified || opp.isOfficial;
+  const rewardText = opp.stipend || '';
+  const isOfficialVerified = opp.verified || opp.isVerified;
 
   const deadlineBadge = (() => {
     if (daysLeft < 0) {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-400">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900 text-slate-500 border border-slate-800">
           <Calendar className="w-3 h-3" />
           Ditutup
         </span>
@@ -80,121 +81,113 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
     }
     if (daysLeft <= 3) {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-red-600 text-white animate-pulse">
-          <Flame className="w-3 h-3 fill-current" />
-          H-{daysLeft} Mendesak
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-950/80 text-red-300 border border-red-800 animate-pulse">
+          <Flame className="w-3 h-3 fill-red-400 text-red-400" />
+          H-{daysLeft} (Mendesak)
         </span>
       );
     }
     if (daysLeft <= 7) {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30">
-          <Calendar className="w-3 h-3 text-amber-400" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-950/70 text-amber-300 border border-amber-800/70">
+          <Calendar className="w-3 h-3" />
           H-{daysLeft} Tersisa
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800/80 text-blue-200 border border-blue-900/50">
-        <Calendar className="w-3 h-3 text-blue-400" />
+      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-800">
+        <Calendar className="w-3 h-3" />
         H-{daysLeft}
       </span>
     );
   })();
 
   return (
-    <article
-      onClick={() => onOpenDetails?.(opp)}
-      className="
-        group cursor-pointer bg-slate-900/90 dark:bg-slate-900/90
-        border border-blue-900/40 dark:border-blue-900/40
-        rounded-2xl shadow-lg hover:shadow-2xl hover:shadow-blue-900/20
-        hover:border-amber-400/50 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between
-      "
+    <div
+      onClick={() => onOpenDetails && onOpenDetails(opp)}
+      className="bg-[#111936] rounded-2xl border border-blue-900/50 hover:border-amber-400/50 shadow-lg hover:shadow-2xl transition-all duration-200 flex flex-col justify-between overflow-hidden cursor-pointer group hover:-translate-y-0.5"
     >
-      {/* Body */}
-      <div className="p-5 flex-1 flex flex-col gap-3">
-        {/* Badges + Bookmark */}
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex flex-wrap gap-1.5 items-center">
-            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold border ${catCfg.badge}`}>
-              {catCfg.icon}{catCfg.label}
-            </span>
-            {isOfficialVerified && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-blue-950/60 text-cyan-300 border border-cyan-500/30">
-                <CheckCircle2 className="w-3 h-3 text-cyan-400" />
-                Resmi
-              </span>
-            )}
-            {opp.matchScore !== undefined && opp.matchScore >= 75 && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-black bg-amber-400 text-slate-950 shadow-sm">
-                <Sparkles className="w-3 h-3 text-slate-950" />
-                {opp.matchScore}% Sangat Relevan
-              </span>
-            )}
-          </div>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onBookmarkToggle?.(opp.id, !opp.isBookmarked);
-            }}
-            aria-label="Simpan"
-            className={`p-2 rounded-xl transition-colors ${
-              opp.isBookmarked
-                ? 'bg-amber-400 text-slate-950 ring-2 ring-amber-300'
-                : 'text-slate-400 hover:bg-slate-800 hover:text-amber-400'
-            }`}
-          >
-            <Bookmark className={`w-4 h-4 ${opp.isBookmarked ? 'fill-current' : ''}`} />
-          </button>
-        </div>
-
-        {/* Judul + Organizer */}
+      <div className="p-5 flex-1 flex flex-col justify-between">
         <div>
-          <h3 className="text-base font-extrabold text-white group-hover:text-amber-400 transition-colors line-clamp-2 leading-snug">
+          {/* Header Badges + Bookmark Button */}
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold border ${catCfg.badge}`}>
+                {catCfg.icon}
+                {catCfg.label}
+              </span>
+
+              {isOfficialVerified && (
+                <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-medium bg-emerald-950/70 text-emerald-400 border border-emerald-800/60">
+                  <CheckCircle2 className="w-3 h-3 mr-1 text-emerald-400" />
+                  Resmi
+                </span>
+              )}
+            </div>
+
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onBookmarkToggle && onBookmarkToggle(opp);
+              }}
+              className={`p-2 rounded-xl transition-colors ${
+                isBookmarked
+                  ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-700'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800/80'
+              }`}
+              title={isBookmarked ? 'Hapus Bookmark' : 'Simpan Peluang'}
+            >
+              <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-emerald-400 text-emerald-400' : ''}`} />
+            </button>
+          </div>
+
+          {/* Title & Organizer */}
+          <h3 className="text-base font-bold text-white group-hover:text-amber-300 transition-colors line-clamp-2 leading-snug mb-1.5">
             {opp.title}
           </h3>
-          <p className="text-xs font-semibold text-blue-300/80 mt-0.5">{opp.organizer}</p>
-        </div>
+          <p className="text-xs font-medium text-slate-400 flex items-center gap-1.5 mb-3">
+            <Building2 className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
+            <span className="truncate">{opp.organizer || opp.company}</span>
+            <span className="text-slate-700">•</span>
+            <MapPin className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
+            <span className="truncate">{opp.location}</span>
+          </p>
 
-        {/* Deskripsi */}
-        {opp.description && (
-          <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed flex-1">
+          {/* Short Description */}
+          <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed mb-4">
             {opp.description}
           </p>
-        )}
+        </div>
 
-        {/* Benefit */}
+        {/* Benefit pill if available */}
         {rewardText && (
-          <div className="flex items-center gap-2 py-2 px-3 rounded-xl bg-slate-950/60 border border-blue-950">
-            <Coins className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
-            <span className="text-xs font-bold text-amber-200 truncate">{rewardText}</span>
-          </div>
-        )}
-
-        {/* Jurusan */}
-        {opp.majors && opp.majors.length > 0 && (
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <GraduationCap className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
-            {opp.majors.slice(0, 2).map((m, i) => (
-              <span key={i} className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-slate-200 border border-blue-900/40">
-                {m}
-              </span>
-            ))}
-            {opp.majors.length > 2 && (
-              <span className="text-[11px] text-amber-400 font-bold">+{opp.majors.length - 2}</span>
-            )}
+          <div className="mb-4 py-1.5 px-3 rounded-xl bg-slate-900/80 border border-slate-800/90 flex items-center gap-2">
+            <Award className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+            <span className="text-xs font-semibold text-slate-200 truncate">
+              {rewardText}
+            </span>
           </div>
         )}
       </div>
 
       {/* Footer */}
-      <div className="px-5 py-3 bg-slate-950/80 border-t border-blue-900/40 flex items-center justify-between rounded-b-2xl">
-        {deadlineBadge}
-        <span className="text-xs font-extrabold text-amber-400 flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
-          Detail <ChevronRight className="w-3.5 h-3.5" />
-        </span>
+      <div className="px-5 py-3.5 bg-[#0C1329] border-t border-blue-900/40 flex items-center justify-between text-xs">
+        <div>{deadlineBadge}</div>
+
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenDetails && onOpenDetails(opp);
+          }}
+          className="inline-flex items-center gap-1 font-semibold text-blue-200 group-hover:text-amber-400 transition-colors text-xs"
+        >
+          <span>Detail</span>
+          <ChevronRight className="w-3.5 h-3.5" />
+        </button>
       </div>
-    </article>
+    </div>
   );
 };
+
+export default OpportunityCard;

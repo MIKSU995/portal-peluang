@@ -20,10 +20,11 @@ const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:3000';
 // Configuration Middleware
 app.use(
   cors({
-    origin: CLIENT_ORIGIN,
+    origin: ['http://localhost:3000', 'http://localhost:3001'],
     credentials: true,
   })
 );
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

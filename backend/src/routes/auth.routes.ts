@@ -1,15 +1,15 @@
 // backend/src/routes/auth.routes.ts
 import { Router } from 'express';
-import { register, login, logout, getMe } from '../controllers/auth.controller';
-import { authenticateUser } from '../middlewares/auth.middleware';
-import { authLimiter } from '../middlewares/rateLimiter';
+import { register, login, getMe } from '../controllers/auth.controller';
+import { authenticateToken } from '../middlewares/auth.middleware';
 
 const router = Router();
 
-router.post('/register', authLimiter, register);
-router.post('/login', authLimiter, login);
-router.post('/logout', authenticateUser, logout);
-router.get('/me', authenticateUser, getMe);
+// Public Routes
+router.post('/register', register);
+router.post('/login', login);
+
+// Protected Route (Harus menyertakan Bearer Token)
+router.get('/me', authenticateToken, getMe);
 
 export default router;
-

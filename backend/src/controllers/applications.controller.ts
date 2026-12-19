@@ -3,10 +3,13 @@ import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-// GET /api/applications (Ambil status lamaran user)
+// GET /api/v1/applications (Ambil status lamaran user)
 export const getUserApplications = async (req: Request, res: Response) => {
   try {
-    const userId = (req.query.userId as string) || 'user-demo';
+    const userId = (req.query.userId as string) || '';
+    if (!userId) {
+      return res.status(200).json({});
+    }
 
     const applications = await prisma.userApplication.findMany({
       where: { userId },
@@ -25,13 +28,18 @@ export const getUserApplications = async (req: Request, res: Response) => {
   }
 };
 
-// PUT /api/applications (Update atau tambah status lamaran)
+// PUT /api/v1/applications (Update atau tambah status lamaran)
 export const updateApplicationStatus = async (req: Request, res: Response) => {
   try {
-    const { opportunityId, status, notes, userId = 'user-demo' } = req.body;
+    const { opportunityId, status, notes, userId } = req.body;
 
-    if (!opportunityId || !status) {
-      return res.status(400).json({ message: 'opportunityId dan status wajib diisi' });
+    if (!opportunityId || !status || !userId) {
+      return res.status(400).json({ message: 'userId, opportunityId, dan status wajib diisi' });
+    }
+
+    const userExists = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
+    if (!userExists) {
+      return res.status(404).json({ message: 'User tidak ditemukan untuk sinkronisasi lamaran' });
     }
 
     const application = await prisma.userApplication.upsert({

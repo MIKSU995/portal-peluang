@@ -118,9 +118,9 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
       <button
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Buka Notifikasi"
-        className="relative p-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
+        className="relative h-10 w-10 flex items-center justify-center rounded-xl bg-slate-900/90 text-slate-300 hover:text-white hover:bg-slate-800 transition-colors border border-slate-800"
       >
-        <Bell className="w-5 h-5" />
+        <Bell className="w-4 h-4" />
         {unreadCount > 0 && (
           <span className="absolute top-1 right-1 flex h-4 w-4">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
@@ -133,12 +133,12 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
 
       {/* Popover Card */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-dark-card rounded-2xl shadow-xl border border-slate-200 dark:border-dark-border z-50 overflow-hidden animate-in fade-in duration-150">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-[#131B2E] rounded-2xl shadow-2xl border border-slate-800 z-50 overflow-hidden animate-in fade-in duration-150">
           {/* Header Popover */}
-          <div className="p-4 border-b border-slate-100 dark:border-dark-border bg-slate-50/70 dark:bg-dark-card">
+          <div className="p-4 border-b border-slate-800 bg-slate-900/70">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <h4 className="text-sm font-bold text-navy-900 dark:text-white">Notifikasi</h4>
+                <h4 className="text-sm font-bold text-white">Notifikasi</h4>
                 {unreadCount > 0 && (
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 dark:bg-red-900/60 text-red-700 dark:text-red-300">
                     {unreadCount} baru

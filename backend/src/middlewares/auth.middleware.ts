@@ -1,57 +1,72 @@
-// backend/src/middlewares/auth.middleware.ts
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 
-export interface AuthenticatedUser {
-  id: string;
-  email: string;
-  role: string;
+const JWT_SECRET = process.env.JWT_SECRET || 'kesempatankita-super-secret-key-2026';
+
+export interface AuthenticatedRequest extends Request {
+  user?: {
+    id: string;
+    userId: string;
+    email: string;
+    role: string;
+  };
 }
 
-declare global {
-  namespace Express {
-    interface Request {
-      user?: AuthenticatedUser;
+export const authenticateToken = (
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+
+  if (!token) {
+    return res.status(401).json({
+      status: 'error',
+      message: 'Akses ditolak. Token autentikasi tidak ditemukan.',
+    });
+  }
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as {
+      userId?: string;
+      id?: string;
+      email: string;
+      role: string;
+    };
+
+    const id = decoded.userId || decoded.id || '';
+    req.user = {
+      id,
+      userId: id,
+      email: decoded.email,
+      role: decoded.role,
+    };
+    next();
+  } catch (error) {
+    return res.status(403).json({
+      status: 'error',
+      message: 'Token tidak valid atau sudah kedaluwarsa.',
+    });
+  }
+};
+
+// Alias ekspor untuk rute bookmark
+export const authenticateUser = authenticateToken;
+
+export const requireRole = (allowedRoles: string[]) => {
+  return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    if (!req.user) {
+      return res.status(401).json({ status: 'error', message: 'Unauthorized' });
     }
-  }
-}
 
-export const authenticateUser = (req: Request, res: Response, next: NextFunction) => {
-  // Ambil token dari HttpOnly Cookie atau Authorization Header
-  const cookieToken = req.cookies?.token;
-  const headerToken = req.headers.authorization?.startsWith('Bearer ')
-    ? req.headers.authorization.split(' ')[1]
-    : null;
+    if (!allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({
+        status: 'error',
+        message: `Akses dilarang. Hak akses '${req.user.role}' tidak diizinkan.`,
+      });
+    }
 
-  const token = cookieToken || headerToken;
-
-  if (!token) {
-    return res.status(401).json({ message: 'Akses ditolak. Token autentikasi tidak ditemukan.' });
-  }
-
-  try {
-    const secret = process.env.JWT_SECRET || 'super-secure-jwt-secret-kesempatankita-2026';
-    const decoded = jwt.verify(token, secret) as AuthenticatedUser;
-    req.user = decoded;
-    return next();
-  } catch (err) {
-    return res.status(401).json({ message: 'Token tidak valid atau telah kedaluwarsa.' });
-  }
+    next();
+  };
 };
-
-export const optionalAuthenticateUser = (req: Request, res: Response, next: NextFunction) => {
-  const token = req.cookies?.token || (req.headers.authorization?.startsWith('Bearer ') ? req.headers.authorization.split(' ')[1] : null);
-  if (!token) {
-    return next();
-  }
-
-  try {
-    const secret = process.env.JWT_SECRET || 'super-secure-jwt-secret-kesempatankita-2026';
-    const decoded = jwt.verify(token, secret) as AuthenticatedUser;
-    req.user = decoded;
-  } catch {
-    // Abaikan jika token tidak valid pada route publik
-  }
-  return next();
-};
-
