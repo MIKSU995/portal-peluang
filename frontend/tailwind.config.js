@@ -45,7 +45,8 @@ module.exports = {
         'popover-dark': '0 20px 40px -8px rgba(0,0,0,.6)',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-sans)', 'Inter', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },
     },
   },

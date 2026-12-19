@@ -88,49 +88,48 @@ export const ApplicationTrackerPanel: React.FC<ApplicationTrackerPanelProps> = (
 
   return (
     <div className="space-y-6">
-      <div className="bg-[#111936] border border-blue-900/50 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-[#11131A] border border-white/[0.08] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-amber-400 text-xs font-semibold mb-1">
-            <ClipboardList className="w-4 h-4" />
-            <span>Pelacak Progres Pendaftaran</span>
-          </div>
-          <h2 className="text-lg font-bold text-white">
-            Lamaran & Pendaftaran Saya ({trackedEntries.length})
+          <span className="font-mono-num text-[11px] uppercase tracking-wider text-amber-400 font-semibold">
+            TRACKER LAMARAN
+          </span>
+          <h2 className="text-lg font-bold text-zinc-100 mt-1">
+            Lamaran &amp; Pendaftaran Saya ({trackedEntries.length})
           </h2>
-          <p className="text-xs text-blue-200/75 mt-0.5">
+          <p className="text-xs text-zinc-400 mt-0.5">
             Pantau status persiapan berkas hingga tahap seleksi untuk setiap peluang yang Anda ikuti.
           </p>
         </div>
 
         <button
           onClick={onBackToAll}
-          className="px-4 py-2 rounded-xl bg-[#0C1329] hover:bg-blue-900/40 border border-blue-900/60 text-xs font-semibold text-blue-200 flex items-center gap-1.5 self-start sm:self-auto"
+          className="px-4 py-2 rounded-lg bg-[#161922] hover:bg-[#1D212D] border border-white/[0.08] text-xs font-medium text-zinc-200 flex items-center gap-1.5 self-start sm:self-auto"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          Kembali ke Semua Peluang
+          Eksplorasi Peluang
         </button>
       </div>
 
       {trackedEntries.length === 0 ? (
-        <div className="bg-[#111936] border border-blue-900/50 rounded-3xl p-12 text-center max-w-lg mx-auto">
-          <div className="w-12 h-12 rounded-2xl bg-[#0C1329] border border-blue-900/60 text-amber-400 flex items-center justify-center mx-auto mb-3">
-            <ClipboardList className="w-6 h-6" />
+        <div className="bg-[#11131A] border border-white/[0.08] rounded-2xl p-12 text-center max-w-lg mx-auto">
+          <div className="w-11 h-11 rounded-xl bg-[#161922] border border-white/[0.08] text-amber-400 flex items-center justify-center mx-auto mb-3">
+            <ClipboardList className="w-5 h-5" />
           </div>
-          <h3 className="text-base font-bold text-white mb-1">
+          <h3 className="text-sm font-bold text-zinc-100 mb-1">
             Belum Ada Peluang yang Dilacak
           </h3>
-          <p className="text-xs text-blue-200/70 mb-5 leading-relaxed">
-            Buka detail peluang mana saja lalu pilih status pada bagian <strong>Lacak Pendaftaran</strong> untuk mulai memantau progres Anda.
+          <p className="text-xs text-zinc-400 mb-5 leading-relaxed">
+            Buka peluang di workspace lalu simpan status pada bagian <strong>Lacak Progres Pendaftaran</strong> untuk memantau progres Anda.
           </p>
           <button
             onClick={onBackToAll}
-            className="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs rounded-xl transition-colors"
+            className="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-zinc-950 font-semibold text-xs rounded-lg transition-colors"
           >
             Jelajahi Peluang Aktif
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {trackedEntries.map(({ app, opp }) => {
             const statusCfg =
               TRACKER_STATUS_OPTIONS.find((s) => s.value === app.status) ||
@@ -139,17 +138,17 @@ export const ApplicationTrackerPanel: React.FC<ApplicationTrackerPanelProps> = (
             return (
               <div
                 key={opp.id}
-                className="bg-[#111936] border border-blue-900/50 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-lg"
+                className="bg-[#11131A] border border-white/[0.08] rounded-2xl p-5 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <span className="text-[11px] font-semibold text-amber-400 uppercase tracking-wider">
+                      <span className="font-mono-num text-[11px] font-semibold text-amber-400 uppercase tracking-wider">
                         {opp.category} • {opp.organizer}
                       </span>
                       <h3
                         onClick={() => onOpenDetails(opp)}
-                        className="text-base font-bold text-white hover:text-amber-300 cursor-pointer mt-1 leading-snug"
+                        className="text-sm font-bold text-zinc-100 hover:text-amber-300 cursor-pointer mt-1 leading-snug"
                       >
                         {opp.title}
                       </h3>
@@ -157,27 +156,27 @@ export const ApplicationTrackerPanel: React.FC<ApplicationTrackerPanelProps> = (
 
                     <button
                       onClick={() => onRemove(opp.id)}
-                      className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-950/40 transition-colors"
+                      className="p-1.5 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
                       title="Hapus dari pelacak"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-blue-200/75">
-                    <span className="inline-flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5 text-amber-400" />
-                      Batas: {opp.deadline}
+                  <div className="flex flex-wrap items-center gap-2.5 text-xs text-zinc-400">
+                    <span className="font-mono-num inline-flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-zinc-500" />
+                      {opp.deadline}
                     </span>
-                    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${statusCfg.badgeClass}`}>
+                    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md border text-[11px] font-medium ${statusCfg.badgeClass}`}>
                       {statusCfg.icon}
                       {statusCfg.label}
                     </span>
                   </div>
 
                   {app.notes && (
-                    <div className="p-3 rounded-xl bg-[#0C1329] border border-blue-900/40 text-xs text-slate-300">
-                      <span className="text-[10px] font-semibold text-blue-300/70 uppercase block mb-0.5">
+                    <div className="p-3 rounded-xl bg-[#161922] border border-white/[0.06] text-xs text-zinc-300">
+                      <span className="text-[10px] font-semibold text-zinc-500 uppercase block mb-0.5">
                         Catatan:
                       </span>
                       {app.notes}
@@ -185,13 +184,13 @@ export const ApplicationTrackerPanel: React.FC<ApplicationTrackerPanelProps> = (
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-blue-900/40 flex flex-wrap items-center justify-between gap-3">
+                <div className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
                   <select
                     value={app.status}
                     onChange={(e) =>
                       onUpdateStatus(opp.id, e.target.value as TrackerStatus, app.notes)
                     }
-                    className="py-1.5 px-3 rounded-lg bg-[#0C1329] border border-blue-900/60 text-xs font-semibold text-white focus:outline-none focus:border-amber-400"
+                    className="py-1.5 px-3 rounded-lg bg-[#0C0D12] border border-white/[0.08] text-xs font-medium text-zinc-200 focus:outline-none focus:border-amber-400"
                   >
                     {TRACKER_STATUS_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -203,7 +202,7 @@ export const ApplicationTrackerPanel: React.FC<ApplicationTrackerPanelProps> = (
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => onOpenDetails(opp)}
-                      className="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs font-semibold text-slate-200"
+                      className="px-3 py-1.5 rounded-lg bg-[#161922] hover:bg-[#1D212D] border border-white/[0.08] text-xs font-medium text-zinc-200"
                     >
                       Detail
                     </button>
@@ -211,7 +210,7 @@ export const ApplicationTrackerPanel: React.FC<ApplicationTrackerPanelProps> = (
                       href={opp.registrationUrl || opp.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-semibold"
                     >
                       <span>Portal</span>
                       <ExternalLink className="w-3 h-3" />

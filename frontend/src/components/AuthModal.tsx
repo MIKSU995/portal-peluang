@@ -78,12 +78,12 @@ export function AuthModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md bg-[#131B2E] border border-slate-800 rounded-3xl shadow-2xl overflow-hidden p-6 sm:p-8 animate-in zoom-in-95 duration-150 text-slate-100"
+        className="relative w-full max-w-md bg-[#11131A] border border-white/[0.1] rounded-2xl shadow-2xl overflow-hidden p-6 sm:p-8 animate-in zoom-in-95 duration-150 text-zinc-100"
       >
         {/* Tombol Tutup */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors"
+          className="absolute top-4 right-4 p-2 text-blue-200/70 hover:text-white hover:bg-blue-900/40 rounded-xl transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
@@ -93,7 +93,7 @@ export function AuthModal({
           <h2 className="text-2xl font-bold text-white">
             {mode === 'login' ? 'Masuk ke KesempatanKita' : 'Daftar Akun Mahasiswa'}
           </h2>
-          <p className="text-xs text-slate-400 mt-1.5">
+          <p className="text-xs text-blue-200/70 mt-1.5">
             {mode === 'login'
               ? 'Akses peluang karir, simpan bookmark, dan pantau tenggat waktu'
               : 'Daftar gratis untuk mulai melacak magang, beasiswa, dan MBKM'}
@@ -112,34 +112,34 @@ export function AuthModal({
           {mode === 'register' && (
             <>
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-blue-100/90 mb-1">
                   Nama Lengkap
                 </label>
                 <div className="relative">
-                  <UserIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                  <UserIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-300/60" />
                   <input
                     type="text"
                     required
                     placeholder="Contoh: Budi Santoso"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-800 bg-slate-900 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/60 transition-all"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-blue-900/60 bg-[#0C1329] text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/30 focus:border-amber-400/70 transition-all"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-blue-100/90 mb-1">
                   Universitas / Perguruan Tinggi
                 </label>
                 <div className="relative">
-                  <Building2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                  <Building2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-300/60" />
                   <input
                     type="text"
                     placeholder="Contoh: Universitas Indonesia"
                     value={university}
                     onChange={(e) => setUniversity(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-800 bg-slate-900 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/60 transition-all"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-blue-900/60 bg-[#0C1329] text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/30 focus:border-amber-400/70 transition-all"
                   />
                 </div>
               </div>
@@ -147,35 +147,35 @@ export function AuthModal({
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-blue-100/90 mb-1">
               Alamat Email
             </label>
             <div className="relative">
-              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-300/60" />
               <input
                 type="email"
                 required
                 placeholder="nama@mahasiswa.ac.id"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-800 bg-slate-900 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/60 transition-all"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-blue-900/60 bg-[#0C1329] text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/30 focus:border-amber-400/70 transition-all"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-blue-100/90 mb-1">
               Kata Sandi
             </label>
             <div className="relative">
-              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-300/60" />
               <input
                 type="password"
                 required
                 placeholder="Minimal 6 karakter"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-800 bg-slate-900 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/60 transition-all"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-blue-900/60 bg-[#0C1329] text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/30 focus:border-amber-400/70 transition-all"
               />
             </div>
           </div>
@@ -190,7 +190,7 @@ export function AuthModal({
         </form>
 
         {/* Switch Mode */}
-        <div className="mt-6 text-center text-xs text-slate-400">
+        <div className="mt-6 text-center text-xs text-blue-200/70">
           {mode === 'login' ? (
             <p>
               Belum punya akun?{' '}
@@ -200,7 +200,7 @@ export function AuthModal({
                   setMode('register');
                   setError('');
                 }}
-                className="font-bold text-emerald-400 hover:text-emerald-300 hover:underline"
+                className="font-bold text-amber-400 hover:text-amber-300 hover:underline"
               >
                 Daftar sekarang
               </button>
@@ -214,7 +214,7 @@ export function AuthModal({
                   setMode('login');
                   setError('');
                 }}
-                className="font-bold text-emerald-400 hover:text-emerald-300 hover:underline"
+                className="font-bold text-amber-400 hover:text-amber-300 hover:underline"
               >
                 Masuk di sini
               </button>

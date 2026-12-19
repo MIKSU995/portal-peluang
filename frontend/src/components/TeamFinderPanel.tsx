@@ -160,16 +160,15 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Panel */}
-      <div className="bg-[#111936] border border-blue-900/50 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-[#11131A] border border-white/[0.08] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-amber-400 text-xs font-semibold mb-1">
-            <Users className="w-4 h-4" />
-            <span>Kolaborasi Mahasiswa</span>
-          </div>
-          <h2 className="text-lg font-bold text-white">
-            Papan Cari Tim Lomba & Proyek ({posts.length})
+          <span className="font-mono-num text-[11px] uppercase tracking-wider text-amber-400 font-semibold">
+            KOLABORASI TIM
+          </span>
+          <h2 className="text-lg font-bold text-zinc-100 mt-1">
+            Papan Cari Tim Lomba &amp; Proyek ({posts.length})
           </h2>
-          <p className="text-xs text-blue-200/75 mt-0.5">
+          <p className="text-xs text-zinc-400 mt-0.5">
             Temukan rekan satu tim lintas jurusan untuk mengikuti PKM, GEMASTIK, atau kompetisi lainnya.
           </p>
         </div>
@@ -178,7 +177,7 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
           {onBackToAll && (
             <button
               onClick={onBackToAll}
-              className="px-4 py-2 rounded-xl bg-[#0C1329] hover:bg-blue-900/40 border border-blue-900/60 text-xs font-semibold text-blue-200 flex items-center gap-1.5"
+              className="px-4 py-2 rounded-lg bg-[#161922] hover:bg-[#1D212D] border border-white/[0.08] text-xs font-medium text-zinc-200 flex items-center gap-1.5"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Semua Peluang
@@ -192,7 +191,7 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
               }
               setShowForm(!showForm);
             }}
-            className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-sm"
+            className="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-semibold text-xs flex items-center gap-1.5"
           >
             {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
             <span>{showForm ? 'Tutup Form' : 'Buat Ajakan Tim'}</span>
@@ -349,18 +348,18 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
 
       {/* List Postingan Tim */}
       {!user?.id ? (
-        <div className="bg-[#111936] border border-blue-900/50 rounded-3xl p-10 text-center max-w-lg mx-auto">
-          <div className="w-12 h-12 rounded-2xl bg-[#0C1329] border border-blue-900/60 text-amber-400 flex items-center justify-center mx-auto mb-3">
-            <Lock className="w-6 h-6" />
+        <div className="bg-[#11131A] border border-white/[0.08] rounded-2xl p-10 text-center max-w-lg mx-auto">
+          <div className="w-11 h-11 rounded-xl bg-[#161922] border border-white/[0.08] text-amber-400 flex items-center justify-center mx-auto mb-3">
+            <Lock className="w-5 h-5" />
           </div>
-          <p className="text-base font-bold text-white">Masuk untuk Melihat & Mencari Tim Lomba</p>
-          <p className="text-xs text-blue-200/70 mt-1.5 mb-5 leading-relaxed">
+          <p className="text-sm font-bold text-zinc-100">Masuk untuk Melihat &amp; Mencari Tim Lomba</p>
+          <p className="text-xs text-zinc-400 mt-1.5 mb-5 leading-relaxed">
             Demi privasi kontak mahasiswa, daftar ajakan tim hanya ditampilkan saat Anda masuk ke akun KesempatanKita.
           </p>
           <button
             type="button"
             onClick={openAuthModal}
-            className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition-colors"
+            className="px-5 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-semibold text-xs transition-colors"
           >
             Masuk / Daftar Sekarang
           </button>
