@@ -3,13 +3,13 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 export interface User {
-  id?: string;
-  name?: string;
-  email?: string;
-  university?: string;
+  id: string;
+  name: string;
+  email: string;
+  role?: 'STUDENT' | 'ADMIN';
   majorId?: string | null;
+  university?: string | null;
   avatarUrl?: string | null;
-  role?: 'USER' | 'ADMIN';
 }
 
 export interface AuthContextType {

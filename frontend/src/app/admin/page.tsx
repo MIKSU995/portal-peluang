@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/context/AuthContext';
 
 interface Opportunity {
   id: string;
   title: string;
   slug: string;
   organizer: string;
-  category: 'MAGANG' | 'BEASISWA' | 'KOMPETISI' | 'MBKM';
+  category: 'MAGANG' | 'BEASISWA' | 'KOMPETISI' | 'MBKM' | 'LOMBA';
   deadline: string;
   isVerified: boolean;
   isArchived?: boolean;
@@ -18,18 +20,24 @@ interface Opportunity {
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
 export default function AdminDashboardPage() {
+  const router = useRouter();
+  const { user } = useAuth();
+  const [authChecked, setAuthChecked] = useState(false);
+
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState<'ALL' | 'VERIFIED' | 'UNVERIFIED' | 'ARCHIVED'>('ALL');
   const [scraperStatus, setScraperStatus] = useState<{
     lastRun: string;
-    status: 'IDLE' | 'RUNNING' | 'SUCCESS' | 'ERROR';
-    ingestedCount: number;
+    status: string;
+    insertedCount: number;
+    skippedCount: number;
   }>({
     lastRun: 'Belum ada data',
     status: 'IDLE',
-    ingestedCount: 0,
+    insertedCount: 0,
+    skippedCount: 0,
   });
 
   // State Modal Tambah / Edit
@@ -62,11 +70,56 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const fetchScraperStatus = async () => {
+    try {
+      const token = getToken();
+      const res = await fetch(`${API_URL}/api/v1/opportunities/scraper-status`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) return;
+      const json = await res.json();
+      if (json.data) {
+        const log = json.data;
+        setScraperStatus({
+          lastRun: log.createdAt
+            ? new Date(log.createdAt).toLocaleString('id-ID', {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              })
+            : 'Belum ada data',
+          status: log.status || 'SUCCESS',
+          insertedCount: Number(log.itemsInserted) || 0,
+          skippedCount: Number(log.itemsSkipped) || 0,
+        });
+      }
+    } catch (err) {
+      console.error('Gagal memuat status scraper:', err);
+    }
+  };
+
+  // Proteksi Route: Redirect jika belum login atau bukan ADMIN
   useEffect(() => {
-    fetchOpportunities();
-    // Jika backend sudah punya endpoint status scraper, bisa dipanggil di sini:
-    // fetch(`${API_URL}/api/v1/admin/scraper-status`)
-  }, []);
+    setAuthChecked(true);
+    if (!user || user.role !== 'ADMIN') {
+      router.replace('/');
+    }
+  }, [user, router]);
+
+  useEffect(() => {
+    if (authChecked && user?.role === 'ADMIN') {
+      fetchOpportunities();
+      fetchScraperStatus();
+    }
+  }, [authChecked, user]);
+
+  // Cegah tampilan dashboard berkedip sebelum verifikasi role selesai
+  if (!authChecked || !user || user.role !== 'ADMIN') {
+    return (
+      <div className="min-h-screen bg-[#070C1E] text-zinc-300 flex items-center justify-center">
+        <p className="text-sm animate-pulse">Memverifikasi hak akses Admin...</p>
+      </div>
+    );
+  }
 
   const handleToggleVerify = async (item: Opportunity) => {
     const token = getToken();
@@ -230,9 +283,14 @@ export default function AdminDashboardPage() {
                 {scraperStatus.status}
               </span>
             </div>
-            <p className="text-xs text-zinc-400 mt-2">
-              Terakhir jalan: <span className="text-zinc-200">{scraperStatus.lastRun}</span>
-            </p>
+            <div className="mt-2 space-y-0.5">
+              <p className="text-xs text-zinc-400">
+                Terakhir jalan: <span className="text-zinc-200">{scraperStatus.lastRun}</span>
+              </p>
+              <p className="text-[11px] text-zinc-500">
+                Masuk: {scraperStatus.insertedCount} • Duplikat: {scraperStatus.skippedCount}
+              </p>
+            </div>
           </div>
         </div>
 
@@ -395,6 +453,7 @@ export default function AdminDashboardPage() {
                 >
                   <option value="MAGANG">Magang</option>
                   <option value="BEASISWA">Beasiswa</option>
+                  <option value="LOMBA">Lomba</option>
                   <option value="KOMPETISI">Kompetisi</option>
                   <option value="MBKM">MBKM</option>
                 </select>

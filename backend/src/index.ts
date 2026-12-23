@@ -15,12 +15,22 @@ import { initCleanupJob } from './jobs/cleanup.job';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:3000';
+const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:3000,http://localhost:3001';
+
+// Parse daftar origin yang diizinkan dari environment variable
+const allowedOrigins = CLIENT_ORIGIN.split(',').map((origin) => origin.trim());
 
 // Configuration Middleware
 app.use(
   cors({
-    origin: ['http://localhost:3000', 'http://localhost:3001'],
+    origin: (origin, callback) => {
+      // Izinkan request tanpa origin (Python scraper, curl, Postman)
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error(`Origin ${origin} tidak diizinkan oleh CORS`));
+      }
+    },
     credentials: true,
   })
 );
@@ -29,7 +39,7 @@ app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
 // Health Check Endpoint
-app.get('/health', (req: Request, res: Response) => {
+app.get('/health', (_req: Request, res: Response) => {
   res.status(200).json({
     status: 'success',
     message: 'KesempatanKita Backend API is healthy 🚀',
@@ -65,6 +75,6 @@ try {
 app.listen(PORT, () => {
   console.log('===============================================');
   console.log(`🚀 KesempatanKita API Server Running on port ${PORT}`);
-  console.log(`🌍 Client Origin allowed: ${CLIENT_ORIGIN}`);
+  console.log(`🌍 Client Origins allowed: ${allowedOrigins.join(', ')}`);
   console.log('===============================================');
 });
