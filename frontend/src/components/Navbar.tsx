@@ -9,11 +9,11 @@ import {
   LogOut,
   User as UserIcon,
   ChevronDown,
-  Home as HomeIcon,
   Layers,
   ClipboardList,
   Users,
   ArrowUpRight,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
@@ -178,13 +178,13 @@ export function Navbar({ onSelectOpportunity }: NavbarProps = {}) {
                 onClick={() => setMenuOpen((prev) => !prev)}
                 className="h-9 flex items-center gap-2 bg-[#161922] hover:bg-[#1D212D] border border-white/[0.08] pl-2 pr-3 rounded-lg transition-colors"
               >
-               <div className="w-7 h-7 rounded-full bg-amber-400 text-zinc-950 font-bold flex items-center justify-center text-[11px] overflow-hidden shrink-0">
-              {user.avatarUrl ? (
-             <img
-             src={user.avatarUrl}
-             alt={user.name || 'Foto Profil'}
-             className="w-full h-full object-cover object-top"
-            />
+                <div className="w-7 h-7 rounded-full bg-amber-400 text-zinc-950 font-bold flex items-center justify-center text-[11px] overflow-hidden shrink-0">
+                  {user.avatarUrl ? (
+                    <img
+                      src={user.avatarUrl}
+                      alt={user.name || 'Foto Profil'}
+                      className="w-full h-full object-cover object-top"
+                    />
                   ) : user.name ? (
                     user.name[0].toUpperCase()
                   ) : (
@@ -236,6 +236,18 @@ export function Navbar({ onSelectOpportunity }: NavbarProps = {}) {
                       <UserIcon className="w-3.5 h-3.5 text-amber-400" />
                       <span>Profil Mahasiswa</span>
                     </Link>
+
+                    {(user as any)?.role === 'ADMIN' && (
+                      <Link
+                        href="/admin"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-amber-400 hover:bg-amber-400/10 transition-colors"
+                      >
+                        <ShieldCheck className="w-4 h-4" />
+                        <span>Panel Admin</span>
+                      </Link>
+                    )}
+
                     <div className="my-1 border-t border-white/[0.06]" />
                     <button
                       type="button"
@@ -243,7 +255,7 @@ export function Navbar({ onSelectOpportunity }: NavbarProps = {}) {
                         setMenuOpen(false);
                         logout();
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-red-400 hover:bg-red-500/10"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-red-400 hover:bg-red-500/10 transition-colors"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                       <span>Keluar</span>

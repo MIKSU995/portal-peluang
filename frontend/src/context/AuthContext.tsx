@@ -9,6 +9,7 @@ export interface User {
   university?: string;
   majorId?: string | null;
   avatarUrl?: string | null;
+  role?: 'USER' | 'ADMIN';
 }
 
 export interface AuthContextType {

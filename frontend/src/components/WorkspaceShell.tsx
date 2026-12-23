@@ -18,6 +18,7 @@ import {
   User as UserIcon,
   Menu,
   X,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
@@ -102,6 +103,18 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
       icon: UserIcon,
       active: pathname === '/profil',
     },
+
+    // <-- Tambahkan ini:
+    ...(user?.role === 'ADMIN'
+      ? [
+          {
+            label: 'Panel Admin',
+            href: '/admin',
+            icon: ShieldCheck,
+            active: pathname === '/admin',
+          },
+        ]
+      : []),
   ];
 
   const categoryLinks = [

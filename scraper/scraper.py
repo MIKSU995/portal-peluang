@@ -1,16 +1,29 @@
 # scraper/scraper.py
 import time
 import logging
-from datetime import datetime, timedelta
+import hashlib
+from datetime import datetime, timezone
 from urllib.robotparser import RobotFileParser
 import httpx
 from bs4 import BeautifulSoup
 from config import settings
 from models import ScrapedOpportunity
-from sanitizer import sanitize_html, compute_content_hash, extract_domain, is_official_verified_source
+from sanitizer import sanitize_html, extract_domain, is_official_verified_source
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("KesempatanKitaScraper")
+
+
+def generate_content_hash(title: str, organizer: str) -> str:
+    """Hash deterministik SHA-256 dari title + organizer (identik dengan backend seed.ts)."""
+    normalized = f"{title.strip().lower()}|{organizer.strip().lower()}"
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
+
+def normalize_deadline_utc(dt: datetime) -> datetime:
+    """Pastikan deadline selalu disimpan sebagai 00:00:00 UTC tanpa geser zona waktu WIB."""
+    return datetime(dt.year, dt.month, dt.day, 0, 0, 0, tzinfo=timezone.utc)
+
 
 # Daftar Sumber Resmi Terpercaya dengan Jadwal Pendaftaran Aktif & Panjang (2027)
 OFFICIAL_SOURCES = [
@@ -160,6 +173,7 @@ OFFICIAL_SOURCES = [
     },
 ]
 
+
 class EthicalScraperPipeline:
     def __init__(self):
         self.client = httpx.Client(
@@ -191,7 +205,6 @@ class EthicalScraperPipeline:
         extracted = {}
 
         if "simbelmawa.kemdiktisaintek.go.id" in domain:
-            # Contoh selector untuk mengambil ringkasan pengumuman terbaru di SIMBELMAWA
             article = soup.select_one(".post-content, .entry-content, article p")
             if article:
                 extracted["description"] = sanitize_html(article.get_text(" ", strip=True))
@@ -242,17 +255,38 @@ class EthicalScraperPipeline:
             logger.info(f"Info fetch {url}: {err} (menggunakan deskripsi terkurasi)")
             return {}
 
+    def report_scraper_log(self, status: str, inserted: int, skipped: int, message: str):
+        """Kirim riwayat eksekusi scraper ke backend untuk ditampilkan di Panel Admin."""
+        try:
+            log_url = settings.API_INGEST_URL.rsplit("/", 1)[0] + "/scraper-log"
+            self.client.post(
+                log_url,
+                json={
+                    "status": status,
+                    "insertedCount": inserted,
+                    "duplicateCount": skipped,
+                    "message": message,
+                },
+                headers={"X-Internal-Secret": settings.API_INTERNAL_SECRET},
+            )
+        except Exception as e:
+            logger.debug(f"Lewati pengiriman ScraperLog (endpoint belum aktif): {e}")
+
     def process_and_ingest(self):
         """Pipeline utama: Live Verify -> Sanitize -> Deduplication Check -> Ingest ke Backend API"""
         logger.info(f"Memulai scraping dari {len(OFFICIAL_SOURCES)} sumber resmi terpercaya...")
 
         ingested_count = 0
         skipped_count = 0
+        error_count = 0
+        now_utc = datetime.now(timezone.utc)
 
         for raw in OFFICIAL_SOURCES:
             try:
-                # Hanya proses peluang yang batas pendaftarannya masih aktif (kuota/tenggat masih lama)
-                if raw["deadline"] <= datetime.utcnow():
+                deadline_utc = normalize_deadline_utc(raw["deadline"])
+
+                # Hanya proses peluang yang batas pendaftarannya masih aktif
+                if deadline_utc <= now_utc:
                     continue
 
                 live_data = self.fetch_live_metadata(raw["source_url"])
@@ -264,8 +298,8 @@ class EthicalScraperPipeline:
                 domain = extract_domain(source_url)
                 is_verified = is_official_verified_source(source_url)
 
-                deadline_iso = raw["deadline"].isoformat()
-                content_hash = compute_content_hash(raw["title"], raw["organizer"], deadline_iso)
+                # Gunakan hash deterministik (identik dengan seed.ts)
+                content_hash = generate_content_hash(raw["title"], raw["organizer"])
 
                 item = ScrapedOpportunity(
                     title=raw["title"],
@@ -278,16 +312,16 @@ class EthicalScraperPipeline:
                     source_url=source_url,
                     source_domain=domain,
                     content_hash=content_hash,
-                    deadline=raw["deadline"],
+                    deadline=deadline_utc,
                     is_verified=is_verified,
-                    majors=raw.get("majors", ["Semua Jurusan (Multi-disiplin)"])
+                    majors=raw.get("majors", ["Semua Jurusan (Multi-disiplin)"]),
                 )
 
                 payload = item.model_dump(mode="json")
                 response = self.client.post(
                     settings.API_INGEST_URL,
                     json=payload,
-                    headers={"X-Internal-Secret": settings.API_INTERNAL_SECRET}
+                    headers={"X-Internal-Secret": settings.API_INTERNAL_SECRET},
                 )
 
                 if response.status_code == 201:
@@ -298,11 +332,21 @@ class EthicalScraperPipeline:
                     skipped_count += 1
                 else:
                     logger.warning(f"⚠️ Gagal menyimpan [{response.status_code}]: {response.text}")
+                    error_count += 1
 
             except Exception as e:
                 logger.error(f"❌ Kesalahan pemrosesan item: {e}")
+                error_count += 1
 
-        logger.info(f"🏁 Pipeline Scraper Selesai. Masuk: {ingested_count}, Duplikat Dilewati: {skipped_count}")
+        summary = f"Masuk: {ingested_count}, Duplikat Dilewati: {skipped_count}"
+        logger.info(f"🏁 Pipeline Scraper Selesai. {summary}")
+        self.report_scraper_log(
+            status="SUCCESS" if error_count == 0 else "FAILED",
+            inserted=ingested_count,
+            skipped=skipped_count,
+            message=summary,
+        )
+
 
 if __name__ == "__main__":
     pipeline = EthicalScraperPipeline()
