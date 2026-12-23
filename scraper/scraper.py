@@ -242,26 +242,6 @@ class EthicalScraperPipeline:
             logger.info(f"Info fetch {url}: {err} (menggunakan deskripsi terkurasi)")
             return {}
 
-    def fetch_live_metadata(self, url: str) -> str:
-        """Mengambil meta description langsung dari situs resmi jika tersedia"""
-        if not self.can_fetch(url):
-            logger.warning(f"Robots.txt melarang crawling pada URL: {url}")
-            return ""
-
-        time.sleep(settings.REQUEST_DELAY_SECONDS)
-        try:
-            response = self.client.get(url)
-            if response.status_code >= 400:
-                return ""
-            soup = BeautifulSoup(response.text, "html.parser")
-            meta_desc = soup.find("meta", attrs={"name": "description"}) or soup.find("meta", attrs={"property": "og:description"})
-            if meta_desc and meta_desc.get("content"):
-                return sanitize_html(meta_desc.get("content"))
-            return ""
-        except Exception as err:
-            logger.info(f"Info fetch {url}: {err} (menggunakan deskripsi terkurasi)")
-            return ""
-
     def process_and_ingest(self):
         """Pipeline utama: Live Verify -> Sanitize -> Deduplication Check -> Ingest ke Backend API"""
         logger.info(f"Memulai scraping dari {len(OFFICIAL_SOURCES)} sumber resmi terpercaya...")
