@@ -14,6 +14,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { OpportunityItem } from '@/app/page';
+import { Tilt3D } from '@/components/Tilt3D';
 
 export type TrackerStatus = 'saved' | 'preparing' | 'applied' | 'interview' | 'accepted';
 
@@ -87,7 +88,7 @@ export const ApplicationTrackerPanel: React.FC<ApplicationTrackerPanelProps> = (
     .filter((entry): entry is { app: TrackedApplication; opp: OpportunityItem } => Boolean(entry.opp));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="bg-[#11131A] border border-white/[0.08] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="font-mono-num text-[11px] uppercase tracking-wider text-amber-400 font-semibold">
@@ -97,18 +98,41 @@ export const ApplicationTrackerPanel: React.FC<ApplicationTrackerPanelProps> = (
             Lamaran &amp; Pendaftaran Saya ({trackedEntries.length})
           </h2>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Pantau status persiapan berkas hingga tahap seleksi untuk setiap peluang yang Anda ikuti.
+            Klik tahap progres pada kartu untuk memperbarui status pendaftaran Anda secara instan.
           </p>
         </div>
 
         <button
           onClick={onBackToAll}
-          className="px-4 py-2 rounded-lg bg-[#161922] hover:bg-[#1D212D] border border-white/[0.08] text-xs font-medium text-zinc-200 flex items-center gap-1.5 self-start sm:self-auto"
+          className="px-4 py-2 rounded-lg bg-[#161922] hover:bg-[#1D212D] border border-white/[0.08] text-xs font-medium text-zinc-200 flex items-center gap-1.5 self-start sm:self-auto transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Eksplorasi Peluang
         </button>
       </div>
+
+      {/* Ringkasan Tahap Progres */}
+      {trackedEntries.length > 0 && (
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          {TRACKER_STATUS_OPTIONS.map((stage) => {
+            const count = trackedEntries.filter((e) => e.app.status === stage.value).length;
+            return (
+              <div
+                key={stage.value}
+                className="p-3 rounded-xl card-3d border border-white/[0.08] flex items-center justify-between"
+              >
+                <span className="text-[11px] font-medium text-zinc-400 flex items-center gap-1.5 truncate">
+                  {stage.icon}
+                  <span className="truncate">{stage.label}</span>
+                </span>
+                <span className="font-mono-num text-xs font-bold text-zinc-100">
+                  {count}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {trackedEntries.length === 0 ? (
         <div className="bg-[#11131A] border border-white/[0.08] rounded-2xl p-12 text-center max-w-lg mx-auto">
@@ -136,9 +160,9 @@ export const ApplicationTrackerPanel: React.FC<ApplicationTrackerPanelProps> = (
               TRACKER_STATUS_OPTIONS[0];
 
             return (
+              <Tilt3D key={opp.id} maxTilt={3}>
               <div
-                key={opp.id}
-                className="bg-[#11131A] border border-white/[0.08] rounded-2xl p-5 flex flex-col justify-between gap-4"
+                className="bg-[#11131A] card-3d border border-white/[0.09] rounded-2xl p-5 flex flex-col justify-between gap-4 h-full"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
@@ -184,22 +208,28 @@ export const ApplicationTrackerPanel: React.FC<ApplicationTrackerPanelProps> = (
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
-                  <select
-                    value={app.status}
-                    onChange={(e) =>
-                      onUpdateStatus(opp.id, e.target.value as TrackerStatus, app.notes)
-                    }
-                    className="py-1.5 px-3 rounded-lg bg-[#0C0D12] border border-white/[0.08] text-xs font-medium text-zinc-200 focus:outline-none focus:border-amber-400"
-                  >
-                    {TRACKER_STATUS_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        Status: {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                <div className="pt-3 border-t border-white/[0.06] space-y-3">
+                  <div className="flex flex-wrap gap-1.5">
+                    {TRACKER_STATUS_OPTIONS.map((opt) => {
+                      const active = app.status === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => onUpdateStatus(opp.id, opt.value, app.notes)}
+                          className={`px-2 py-1 rounded-md text-[11px] font-medium border transition-colors ${
+                            active
+                              ? 'bg-amber-400/15 border-amber-400/40 text-amber-300'
+                              : 'bg-[#0C0D12] border-white/[0.06] text-zinc-500 hover:text-zinc-200'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center justify-end gap-2">
                     <button
                       onClick={() => onOpenDetails(opp)}
                       className="px-3 py-1.5 rounded-lg bg-[#161922] hover:bg-[#1D212D] border border-white/[0.08] text-xs font-medium text-zinc-200"
@@ -210,7 +240,7 @@ export const ApplicationTrackerPanel: React.FC<ApplicationTrackerPanelProps> = (
                       href={opp.registrationUrl || opp.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-semibold"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-semibold btn-3d"
                     >
                       <span>Portal</span>
                       <ExternalLink className="w-3 h-3" />
@@ -218,6 +248,7 @@ export const ApplicationTrackerPanel: React.FC<ApplicationTrackerPanelProps> = (
                   </div>
                 </div>
               </div>
+              </Tilt3D>
             );
           })}
         </div>

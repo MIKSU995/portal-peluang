@@ -7,6 +7,8 @@ export interface User {
   name?: string;
   email?: string;
   university?: string;
+  majorId?: string | null;
+  avatarUrl?: string | null;
 }
 
 export interface AuthContextType {
@@ -14,23 +16,23 @@ export interface AuthContextType {
   token: string | null;
   isAuthModalOpen: boolean;
   login: (token: string, user: User) => void;
+  updateUser: (updatedUser: User) => void;
   logout: () => void;
   openAuthModal: () => void;
   closeAuthModal: () => void;
 }
 
-// 1. Default fallback state agar tidak melempar Error saat Next.js Prerendering (SSG)
 const defaultAuthContext: AuthContextType = {
   user: null,
   token: null,
   isAuthModalOpen: false,
   login: () => {},
+  updateUser: () => {},
   logout: () => {},
   openAuthModal: () => {},
   closeAuthModal: () => {},
 };
 
-// 2. Inisialisasi React Context dengan default value
 const AuthContext = createContext<AuthContextType>(defaultAuthContext);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -59,6 +61,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsAuthModalOpen(false);
   };
 
+  const updateUser = (updatedUser: User) => {
+    setUser((prev) => {
+      const merged = { ...prev, ...updatedUser };
+      localStorage.setItem('kesempatankita_user', JSON.stringify(merged));
+      return merged;
+    });
+  };
+
   const logout = () => {
     setToken(null);
     setUser(null);
@@ -78,6 +88,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         token,
         isAuthModalOpen,
         login,
+        updateUser,
         logout,
         openAuthModal,
         closeAuthModal,
@@ -88,7 +99,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-// 3. Custom Hook yang aman digunakan di mana saja tanpa menghentikan proses build
 export function useAuth() {
   const context = useContext(AuthContext);
   return context || defaultAuthContext;

@@ -57,6 +57,8 @@ export const register = async (req: Request, res: Response) => {
           email: user.email,
           role: user.role,
           university: user.university,
+          majorId: user.majorId,
+          avatarUrl: user.avatarUrl,
         },
       },
     });
@@ -114,6 +116,8 @@ export const login = async (req: Request, res: Response) => {
           email: user.email,
           role: user.role,
           university: user.university,
+          majorId: user.majorId,
+          avatarUrl: user.avatarUrl,
         },
       },
     });
@@ -143,6 +147,7 @@ export const getMe = async (req: AuthenticatedRequest, res: Response) => {
         role: true,
         university: true,
         majorId: true,
+        avatarUrl: true,
         createdAt: true,
       },
     });
@@ -156,6 +161,60 @@ export const getMe = async (req: AuthenticatedRequest, res: Response) => {
     return res.status(500).json({
       status: 'error',
       message: error?.message || 'Gagal mengambil data profil',
+    });
+  }
+};
+
+// 4. PUT /api/v1/auth/profile (Update nama, universitas, dan jurusan mahasiswa)
+export const updateProfile = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ status: 'error', message: 'Unauthorized' });
+    }
+
+    const userId = req.user.id || req.user.userId;
+    const { name, university, majorId, avatarUrl } = req.body;
+
+    if (!name || !String(name).trim()) {
+      return res.status(400).json({ status: 'error', message: 'Nama lengkap wajib diisi.' });
+    }
+
+    const dataToUpdate: any = {
+      name: String(name).trim(),
+      university: university ? String(university).trim() : null,
+      major: majorId
+        ? { connect: { id: String(majorId) } }
+        : { disconnect: true },
+    };
+
+    if (avatarUrl !== undefined) {
+      dataToUpdate.avatarUrl = avatarUrl ? String(avatarUrl) : null;
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id: userId },
+      data: dataToUpdate,
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        university: true,
+        majorId: true,
+        avatarUrl: true,
+      },
+    });
+
+    return res.status(200).json({
+      status: 'success',
+      message: 'Profil berhasil diperbarui!',
+      data: updatedUser,
+    });
+  } catch (error: any) {
+    console.error('Update Profile Error:', error);
+    return res.status(500).json({
+      status: 'error',
+      message: error?.message || 'Gagal memperbarui profil mahasiswa',
     });
   }
 };

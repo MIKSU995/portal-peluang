@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { OpportunityItem } from '@/app/page';
 import { useAuth } from '@/context/AuthContext';
+import { Tilt3D } from '@/components/Tilt3D';
 
 export interface TeamPostItem {
   id: string;
@@ -191,7 +192,7 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
               }
               setShowForm(!showForm);
             }}
-            className="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-semibold text-xs flex items-center gap-1.5"
+            className="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-semibold text-xs flex items-center gap-1.5 btn-3d"
           >
             {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
             <span>{showForm ? 'Tutup Form' : 'Buat Ajakan Tim'}</span>
@@ -210,19 +211,19 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="bg-[#111936] border border-amber-400/40 rounded-2xl p-5 sm:p-6 space-y-4 shadow-xl"
+          className="bg-[#11131A] border border-amber-400/30 rounded-2xl p-5 sm:p-6 space-y-4 shadow-xl animate-fade-in-up"
         >
-          <h3 className="text-sm font-bold text-white">Posting Kebutuhan Anggota Tim</h3>
+          <h3 className="text-sm font-bold text-zinc-100">Posting Kebutuhan Anggota Tim</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-blue-200/80 mb-1">
+              <label className="block text-xs font-medium text-zinc-400 mb-1">
                 Pilih Kompetisi / Program
               </label>
               <select
                 value={opportunityId}
                 onChange={(e) => setOpportunityId(e.target.value)}
                 required
-                className="w-full px-3 py-2.5 rounded-xl bg-[#0C1329] border border-blue-900/60 text-xs text-white focus:outline-none focus:border-amber-400"
+                className="w-full px-3 py-2.5 rounded-lg bg-[#0C0D12] border border-white/[0.08] text-xs text-zinc-100 focus:outline-none focus:border-amber-400"
               >
                 {(competitionOpps.length > 0 ? competitionOpps : opportunities).map((o) => (
                   <option key={o.id} value={o.id}>
@@ -233,7 +234,7 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-blue-200/80 mb-1">
+              <label className="block text-xs font-medium text-zinc-400 mb-1">
                 Role yang Dicari (pisahkan dengan koma)
               </label>
               <input
@@ -242,12 +243,12 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
                 placeholder="Contoh: UI/UX Designer, Backend Dev"
                 value={rolesInput}
                 onChange={(e) => setRolesInput(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#0C1329] border border-blue-900/60 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+                className="w-full px-3 py-2.5 rounded-lg bg-[#0C0D12] border border-white/[0.08] text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-blue-200/80 mb-1">
+              <label className="block text-xs font-medium text-zinc-400 mb-1">
                 Nama Ketua / Pengirim
               </label>
               <input
@@ -256,12 +257,12 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
                 placeholder="Nama lengkap Anda"
                 value={leaderName}
                 onChange={(e) => setLeaderName(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#0C1329] border border-blue-900/60 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+                className="w-full px-3 py-2.5 rounded-lg bg-[#0C0D12] border border-white/[0.08] text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-blue-200/80 mb-1">
+              <label className="block text-xs font-medium text-zinc-400 mb-1">
                 Jurusan / Program Studi
               </label>
               <input
@@ -269,18 +270,18 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
                 placeholder="Contoh: Teknik Informatika"
                 value={leaderMajor}
                 onChange={(e) => setLeaderMajor(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#0C1329] border border-blue-900/60 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+                className="w-full px-3 py-2.5 rounded-lg bg-[#0C0D12] border border-white/[0.08] text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-blue-200/80 mb-1">
+              <label className="block text-xs font-medium text-zinc-400 mb-1">
                 Kanal Kontak
               </label>
               <select
                 value={contactChannel}
                 onChange={(e) => setContactChannel(e.target.value as any)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#0C1329] border border-blue-900/60 text-xs text-white focus:outline-none focus:border-amber-400"
+                className="w-full px-3 py-2.5 rounded-lg bg-[#0C0D12] border border-white/[0.08] text-xs text-zinc-100 focus:outline-none focus:border-amber-400"
               >
                 <option value="whatsapp">WhatsApp</option>
                 <option value="email">Email</option>
@@ -289,7 +290,7 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-blue-200/80 mb-1">
+              <label className="block text-xs font-medium text-zinc-400 mb-1">
                 Nomor WA / Email / Username
               </label>
               <input
@@ -298,13 +299,13 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
                 placeholder="0812xxxx atau nama@email.com"
                 value={contactValue}
                 onChange={(e) => setContactValue(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#0C1329] border border-blue-900/60 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+                className="w-full px-3 py-2.5 rounded-lg bg-[#0C0D12] border border-white/[0.08] text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-blue-200/80 mb-1">
+            <label className="block text-xs font-medium text-zinc-400 mb-1">
               Deskripsi Ide / Rencana Tim
             </label>
             <textarea
@@ -312,7 +313,7 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
               placeholder="Jelaskan singkat topik lomba, target divisi, atau kriteria anggota yang dicari..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-[#0C1329] border border-blue-900/60 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+              className="w-full px-3 py-2 rounded-lg bg-[#0C0D12] border border-white/[0.08] text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
             />
           </div>
 
@@ -320,7 +321,7 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 disabled:opacity-50"
+              className="px-5 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-semibold text-xs flex items-center gap-1.5 disabled:opacity-50"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{submitting ? 'Mengirim...' : 'Terbitkan Ajakan Tim'}</span>
@@ -331,11 +332,11 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
 
       {/* Filter Berdasarkan Kompetisi */}
       <div className="flex items-center gap-3">
-        <span className="text-xs text-blue-200/75 font-medium">Filter Kompetisi:</span>
+        <span className="text-xs text-zinc-400 font-medium">Filter Kompetisi:</span>
         <select
           value={filterOppId}
           onChange={(e) => setFilterOppId(e.target.value)}
-          className="py-1.5 px-3 rounded-lg bg-[#111936] border border-blue-900/60 text-xs font-semibold text-white focus:outline-none focus:border-amber-400"
+          className="py-1.5 px-3 rounded-lg bg-[#11131A] border border-white/[0.08] text-xs font-medium text-zinc-200 focus:outline-none focus:border-amber-400"
         >
           <option value="ALL">Semua Kompetisi</option>
           {(competitionOpps.length > 0 ? competitionOpps : opportunities).map((o) => (
@@ -377,39 +378,43 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {posts.map((post) => (
+            <Tilt3D key={post.id} maxTilt={3}>
             <div
-              key={post.id}
-              className="bg-[#111936] border border-blue-900/50 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-lg"
+              className="card-3d border border-white/[0.09] hover:border-amber-400/35 rounded-2xl p-5 flex flex-col justify-between gap-4 h-full"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30">
-                    <Trophy className="w-3.5 h-3.5 text-amber-400" />
-                    {post.opportunityTitle || 'Kompetisi Mahasiswa'}
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-amber-400/10 text-amber-300 border border-amber-400/25">
+                    <Trophy className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+                    <span className="line-clamp-1">{post.opportunityTitle || 'Kompetisi Mahasiswa'}</span>
                   </span>
                 </div>
 
-                <div>
-                  <h4 className="text-sm font-bold text-white">
-                    {post.leaderName}{' '}
-                    <span className="text-xs font-normal text-blue-200/75">
-                      ({post.leaderMajor})
-                    </span>
-                  </h4>
-                  {post.description && (
-                    <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">
-                      {post.description}
-                    </p>
-                  )}
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-[#161922] border border-white/[0.08] text-amber-400 font-bold text-xs flex items-center justify-center flex-shrink-0">
+                    {post.leaderName ? post.leaderName[0].toUpperCase() : 'M'}
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-semibold text-zinc-100 leading-none">
+                      {post.leaderName}
+                    </h4>
+                    <p className="text-[11px] text-zinc-400 mt-1">{post.leaderMajor}</p>
+                  </div>
                 </div>
+
+                {post.description && (
+                  <p className="text-xs text-zinc-300 leading-relaxed">
+                    {post.description}
+                  </p>
+                )}
 
                 <div className="flex flex-wrap gap-1.5">
                   {post.neededRoles.map((role, i) => (
                     <span
                       key={i}
-                      className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0C1329] text-blue-200 border border-blue-800/60"
+                      className="px-2.5 py-1 rounded-md text-[11px] font-medium bg-[#161922] text-zinc-200 border border-white/[0.07]"
                     >
                       Butuh: {role}
                     </span>
@@ -417,15 +422,15 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-blue-900/40 flex items-center justify-between">
-                <span className="text-[11px] text-blue-200/60 uppercase font-semibold">
+              <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
+                <span className="font-mono-num text-[10px] text-zinc-500 uppercase font-semibold">
                   Via {post.contactChannel}
                 </span>
                 <a
                   href={formatContactHref(post.contactChannel, post.contactValue)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-semibold text-xs btn-3d"
                 >
                   {post.contactChannel === 'email' ? (
                     <Mail className="w-3.5 h-3.5" />
@@ -436,6 +441,7 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
                 </a>
               </div>
             </div>
+            </Tilt3D>
           ))}
         </div>
       )}

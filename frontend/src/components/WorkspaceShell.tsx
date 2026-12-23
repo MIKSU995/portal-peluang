@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Layers,
   Bookmark,
@@ -20,6 +20,29 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { NotificationDropdown } from '@/components/NotificationDropdown';
+import { AppNotification } from '@/types';
+
+const WORKSPACE_NOTIFICATIONS: AppNotification[] = [
+  {
+    id: 'notif-1',
+    title: 'Informasi Beasiswa: Columbia University SPS 2027',
+    message: 'Ruang informasi beasiswa & studi pascasarjana luar negeri dibuka hingga 28 Feb 2027.',
+    type: 'NEW',
+    isRead: false,
+    timestamp: 'Baru saja',
+    opportunityId: 'beasiswa-lpdp-tahap-1-2027',
+  },
+  {
+    id: 'notif-2',
+    title: 'Program Baru: MAGENTA BUMN 2027',
+    message: 'Kementerian BUMN & FHCI membuka pendaftaran magang mahasiswa di berbagai BUMN.',
+    type: 'NEW',
+    isRead: false,
+    timestamp: '2 jam lalu',
+    opportunityId: 'magenta-bumn-magang-mahasiswa-2027',
+  },
+];
 
 interface WorkspaceShellProps {
   children: React.ReactNode;
@@ -41,8 +64,10 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   pageSubtitle,
 }) => {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, logout, openAuthModal } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [notifications, setNotifications] = useState<AppNotification[]>(WORKSPACE_NOTIFICATIONS);
 
   const mainLinks = [
     {
@@ -70,6 +95,12 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
       href: '/tim',
       icon: Users,
       active: pathname === '/tim',
+    },
+    {
+      label: 'Profil Mahasiswa',
+      href: '/profil',
+      icon: UserIcon,
+      active: pathname === '/profil',
     },
   ];
 
@@ -125,9 +156,9 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                 key={item.label}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${
+                className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium transition-all ${
                   item.active
-                    ? 'bg-amber-400/10 text-amber-300 border border-amber-400/25'
+                    ? 'bg-amber-400/12 text-amber-300 border border-amber-400/30 pill-3d'
                     : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04] border border-transparent'
                 }`}
               >
@@ -187,15 +218,27 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
 
         {user ? (
           <div className="p-2.5 rounded-xl bg-[#161922] border border-white/[0.08] flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-amber-400 text-zinc-950 font-bold text-xs flex items-center justify-center flex-shrink-0">
-                {user.name ? user.name[0].toUpperCase() : 'M'}
+            <Link href="/profil" className="flex items-center gap-2.5 min-w-0 flex-1 group">
+              <div className="w-7 h-7 rounded-lg bg-amber-400 text-zinc-950 font-bold text-xs flex items-center justify-center flex-shrink-0 overflow-hidden">
+                {user.avatarUrl ? (
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.name || 'Foto Profil'}
+                    className="w-full h-full object-cover"
+                  />
+                ) : user.name ? (
+                  user.name[0].toUpperCase()
+                ) : (
+                  'M'
+                )}
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-zinc-100 truncate">{user.name}</p>
+                <p className="text-xs font-semibold text-zinc-100 group-hover:text-amber-300 truncate transition-colors">
+                  {user.name}
+                </p>
                 <p className="text-[10px] text-zinc-500 truncate">{user.email}</p>
               </div>
-            </div>
+            </Link>
             <button
               type="button"
               onClick={logout}
@@ -209,7 +252,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
           <button
             type="button"
             onClick={openAuthModal}
-            className="w-full py-2.5 px-3 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
+            className="w-full py-2.5 px-3 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-2 btn-3d"
           >
             <UserIcon className="w-3.5 h-3.5" />
             <span>Masuk / Daftar</span>
@@ -266,10 +309,23 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-zinc-400">
-            <span className="font-mono-num text-[11px] px-2 py-1 rounded bg-[#161922] border border-white/[0.06] hidden sm:inline">
+          <div className="flex items-center gap-2.5 text-xs text-zinc-400">
+            <span className="font-mono-num text-[11px] px-2.5 py-1 rounded-md bg-[#161922] border border-white/[0.06] hidden sm:inline">
               Periode 2027
             </span>
+            <NotificationDropdown
+              notifications={notifications}
+              onMarkAsRead={(id) =>
+                setNotifications((prev) =>
+                  prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
+                )
+              }
+              onMarkAllAsRead={() =>
+                setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })))
+              }
+              onClearNotifications={() => setNotifications([])}
+              onSelectNotification={() => router.push('/peluang')}
+            />
           </div>
         </div>
 

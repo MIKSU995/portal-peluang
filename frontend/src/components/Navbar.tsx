@@ -94,11 +94,12 @@ export function Navbar({ onSelectOpportunity }: NavbarProps = {}) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Pada halaman Workspace (/peluang, /lamaran, /tim), navigasi ditangani oleh Sidebar kiri
+  // Pada halaman Workspace (/peluang, /lamaran, /tim, /profil), navigasi ditangani oleh Sidebar kiri
   const isWorkspaceRoute =
     pathname.startsWith('/peluang') ||
     pathname.startsWith('/lamaran') ||
-    pathname.startsWith('/tim');
+    pathname.startsWith('/tim') ||
+    pathname.startsWith('/profil');
 
   if (isWorkspaceRoute) {
     return null;
@@ -159,7 +160,7 @@ export function Navbar({ onSelectOpportunity }: NavbarProps = {}) {
 
           <Link
             href="/peluang?bookmarks=1"
-            className="h-9 px-3 rounded-lg bg-[#161922] hover:bg-[#1D212D] border border-white/[0.08] text-xs font-medium text-zinc-200 flex items-center gap-2 transition-colors"
+            className="h-9 px-3 rounded-lg bg-[#161922] hover:bg-[#1D212D] border border-white/[0.08] pill-3d text-xs font-medium text-zinc-200 flex items-center gap-2 transition-colors"
           >
             <Bookmark className="w-3.5 h-3.5 text-zinc-400" />
             <span className="hidden sm:inline">Tersimpan</span>
@@ -177,8 +178,18 @@ export function Navbar({ onSelectOpportunity }: NavbarProps = {}) {
                 onClick={() => setMenuOpen((prev) => !prev)}
                 className="h-9 flex items-center gap-2 bg-[#161922] hover:bg-[#1D212D] border border-white/[0.08] pl-2 pr-3 rounded-lg transition-colors"
               >
-                <div className="w-5 h-5 rounded bg-amber-400 text-zinc-950 font-bold flex items-center justify-center text-[11px]">
-                  {user.name ? user.name[0].toUpperCase() : 'M'}
+                <div className="w-5 h-5 rounded bg-amber-400 text-zinc-950 font-bold flex items-center justify-center text-[11px] overflow-hidden">
+                  {user.avatarUrl ? (
+                    <img
+                      src={user.avatarUrl}
+                      alt={user.name || 'Foto Profil'}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : user.name ? (
+                    user.name[0].toUpperCase()
+                  ) : (
+                    'M'
+                  )}
                 </div>
                 <span className="text-xs font-medium text-zinc-200 max-w-[100px] truncate hidden sm:inline">
                   {user.name}
@@ -217,6 +228,14 @@ export function Navbar({ onSelectOpportunity }: NavbarProps = {}) {
                       <Users className="w-3.5 h-3.5 text-zinc-400" />
                       <span>Cari Tim Lomba</span>
                     </Link>
+                    <Link
+                      href="/profil"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-zinc-300 hover:bg-white/[0.05] hover:text-white"
+                    >
+                      <UserIcon className="w-3.5 h-3.5 text-amber-400" />
+                      <span>Profil Mahasiswa</span>
+                    </Link>
                     <div className="my-1 border-t border-white/[0.06]" />
                     <button
                       type="button"
@@ -236,7 +255,7 @@ export function Navbar({ onSelectOpportunity }: NavbarProps = {}) {
           ) : (
             <button
               onClick={openAuthModal}
-              className="h-9 flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-zinc-950 font-semibold px-3.5 rounded-lg text-xs transition-colors"
+              className="h-9 flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-zinc-950 font-semibold px-3.5 rounded-lg text-xs btn-3d"
             >
               <UserIcon className="w-3.5 h-3.5" />
               <span>Masuk</span>

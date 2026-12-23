@@ -78,7 +78,7 @@ export function AuthModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md bg-[#11131A] border border-white/[0.1] rounded-2xl shadow-2xl overflow-hidden p-6 sm:p-8 animate-in zoom-in-95 duration-150 text-zinc-100"
+        className="relative w-full max-w-md card-3d border border-white/[0.1] rounded-2xl shadow-2xl overflow-hidden p-6 sm:p-8 animate-in zoom-in-95 duration-150 text-zinc-100"
       >
         {/* Tombol Tutup */}
         <button
