@@ -13,6 +13,8 @@ import {
   Save,
   Camera,
   Trash2,
+  Mail,
+  Pencil,
 } from 'lucide-react';
 import { WorkspaceShell } from '@/components/WorkspaceShell';
 import { AuthModal } from '@/components/AuthModal';
@@ -69,6 +71,7 @@ export default function ProfilPage() {
   const [university, setUniversity] = useState('');
   const [majorId, setMajorId] = useState('');
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(
     null
@@ -126,9 +129,10 @@ export default function ProfilPage() {
     try {
       const compressed = await compressImageToDataUrl(file, 256);
       setAvatarUrl(compressed);
+      setIsEditing(true);
       setFeedback({
         type: 'ok',
-        text: 'Foto siap digunakan! Klik "Simpan Profil" untuk menyimpan perubahan.',
+        text: 'Foto dipilih! Klik "Simpan Perubahan" untuk menyimpan ke akun Anda.',
       });
     } catch (err: any) {
       setFeedback({ type: 'err', text: err.message || 'Gagal memproses foto.' });
@@ -167,9 +171,10 @@ export default function ProfilPage() {
       if (json.data) {
         updateUser(json.data);
       }
+      setIsEditing(false);
       setFeedback({
         type: 'ok',
-        text: 'Profil dan foto mahasiswa berhasil disimpan!',
+        text: 'Profil mahasiswa berhasil disimpan!',
       });
     } catch (err: any) {
       setFeedback({
@@ -181,12 +186,15 @@ export default function ProfilPage() {
     }
   };
 
+  const selectedMajorName =
+    majors.find((m) => m.id === majorId)?.name || 'Semua Jurusan / Belum Dipilih';
+
   return (
     <WorkspaceShell
       bookmarkCount={bookmarkedList.length}
       trackerCount={Object.keys(applications).length}
       pageTitle="Profil Mahasiswa"
-      pageSubtitle="Atur foto, universitas, dan jurusan untuk rekomendasi peluang yang lebih relevan"
+      pageSubtitle="Identitas akademik dan preferensi rekomendasi peluang"
     >
       <div className="max-w-5xl mx-auto space-y-6">
         {!user ? (
@@ -210,18 +218,27 @@ export default function ProfilPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Form Profil & Foto */}
+            {/* Kartu Profil Klasik: Banner + Avatar Bulat Terpusat + Baris Info */}
             <div className="lg:col-span-6">
               <form
                 onSubmit={handleSaveProfile}
-                className="card-3d border border-white/[0.09] rounded-2xl p-6 space-y-5"
+                className="card-3d border border-white/[0.09] rounded-2xl overflow-hidden"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.07]">
-                  <div className="flex items-center gap-3.5 min-w-0">
+                {/* Cover Banner & Centered Circular Avatar */}
+                <div className="relative bg-gradient-to-b from-[#1A233A] via-[#151B2D] to-[#11131A] pt-8 pb-6 px-6 text-center border-b border-white/[0.07]">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handlePhotoChange}
+                    className="hidden"
+                  />
+
+                  <div className="relative inline-block">
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="relative w-14 h-14 rounded-xl bg-amber-400 text-zinc-950 font-bold text-xl flex items-center justify-center pill-3d overflow-hidden flex-shrink-0 group"
+                      className="w-24 h-24 rounded-full bg-amber-400 text-zinc-950 font-bold text-3xl flex items-center justify-center ring-4 ring-[#0C0D12] shadow-xl overflow-hidden group mx-auto"
                       title="Ubah Foto Profil"
                     >
                       {avatarUrl ? (
@@ -235,128 +252,188 @@ export default function ProfilPage() {
                       ) : (
                         'M'
                       )}
-                      <span className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <Camera className="w-4 h-4 text-white" />
+                      <span className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <Camera className="w-5 h-5 text-white" />
                       </span>
                     </button>
-
-                    <div className="min-w-0">
-                      <h2 className="text-base font-bold text-zinc-100 truncate">
-                        {name || user.name}
-                      </h2>
-                      <p className="text-xs text-zinc-400 truncate">{user.email}</p>
-                    </div>
                   </div>
 
-                  <div className="flex items-center gap-2 flex-shrink-0">
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={handlePhotoChange}
-                      className="hidden"
-                    />
+                  {/* Aksi Edit Foto & Profil di Bawah Avatar */}
+                  <div className="mt-3 flex items-center justify-center gap-2">
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="px-3 py-1.5 rounded-lg bg-[#161922] hover:bg-[#1D212D] border border-white/[0.08] text-xs font-medium text-zinc-200 inline-flex items-center gap-1.5 pill-3d"
+                      className="px-2.5 py-1 rounded-md bg-[#161922] hover:bg-[#1D212D] border border-white/[0.08] text-[11px] font-medium text-zinc-200 inline-flex items-center gap-1.5 pill-3d"
                     >
-                      <Camera className="w-3.5 h-3.5 text-amber-400" />
-                      <span>{avatarUrl ? 'Ganti Foto' : 'Unggah Foto'}</span>
+                      <Camera className="w-3 h-3 text-amber-400" />
+                      <span>{avatarUrl ? 'Ubah Foto' : 'Unggah Foto'}</span>
                     </button>
                     {avatarUrl && (
                       <button
                         type="button"
                         onClick={() => {
                           setAvatarUrl(null);
+                          setIsEditing(true);
                           if (fileInputRef.current) fileInputRef.current.value = '';
                         }}
-                        className="p-1.5 rounded-lg bg-[#161922] hover:bg-red-500/10 border border-white/[0.08] text-zinc-400 hover:text-red-400 transition-colors"
+                        className="p-1.5 rounded-md bg-[#161922] hover:bg-red-500/10 border border-white/[0.08] text-zinc-400 hover:text-red-400 transition-colors"
                         title="Hapus Foto"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    )}
+                    {!isEditing && (
+                      <button
+                        type="button"
+                        onClick={() => setIsEditing(true)}
+                        className="px-2.5 py-1 rounded-md bg-[#161922] hover:bg-[#1D212D] border border-white/[0.08] text-[11px] font-medium text-amber-300 inline-flex items-center gap-1 pill-3d"
+                      >
+                        <Pencil className="w-3 h-3" />
+                        <span>Edit Data</span>
                       </button>
                     )}
                   </div>
+
+                  <h2 className="text-lg font-bold text-zinc-100 mt-3 truncate">
+                    {name || user.name}
+                  </h2>
+                  <p className="text-xs text-zinc-400 truncate mt-0.5">{user.email}</p>
                 </div>
 
+                {/* Feedback Banner */}
                 {feedback && (
-                  <div
-                    className={`p-3 rounded-xl text-xs font-medium flex items-center gap-2 border ${
-                      feedback.type === 'ok'
-                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                        : 'bg-red-500/10 border-red-500/30 text-red-300'
-                    }`}
-                  >
-                    <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-                    <span>{feedback.text}</span>
+                  <div className="px-5 pt-4">
+                    <div
+                      className={`p-3 rounded-xl text-xs font-medium flex items-center gap-2 border ${
+                        feedback.type === 'ok'
+                          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                          : 'bg-red-500/10 border-red-500/30 text-red-300'
+                      }`}
+                    >
+                      <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+                      <span>{feedback.text}</span>
+                    </div>
                   </div>
                 )}
 
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                      Nama Lengkap
-                    </label>
-                    <div className="relative">
-                      <UserIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-                      <input
-                        type="text"
-                        required
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Nama lengkap mahasiswa"
-                        className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#0C0D12] border border-white/[0.08] surface-3d-recessed text-xs sm:text-sm text-zinc-100 focus:outline-none focus:border-amber-400"
-                      />
+                {/* Daftar Baris Informasi Profil (Struktur Bersih Bertumpuk) */}
+                <div className="p-5">
+                  <div className="rounded-xl bg-[#0C0D12] border border-white/[0.08] divide-y divide-white/[0.06] overflow-hidden">
+                    {/* Baris 1: Nama */}
+                    <div className="px-4 py-3.5 flex items-center gap-3.5">
+                      <UserIcon className="w-4 h-4 text-zinc-500 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">
+                          Nama Lengkap
+                        </span>
+                        {isEditing ? (
+                          <input
+                            type="text"
+                            required
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            className="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-[#161922] border border-white/[0.1] text-xs sm:text-sm text-zinc-100 focus:outline-none focus:border-amber-400"
+                          />
+                        ) : (
+                          <p className="text-xs sm:text-sm font-medium text-zinc-100 mt-0.5 truncate">
+                            {name || '-'}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Baris 2: Email */}
+                    <div className="px-4 py-3.5 flex items-center gap-3.5">
+                      <Mail className="w-4 h-4 text-zinc-500 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">
+                          Email Mahasiswa
+                        </span>
+                        <p className="text-xs sm:text-sm font-medium text-zinc-300 mt-0.5 truncate">
+                          {user.email}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Baris 3: Universitas */}
+                    <div className="px-4 py-3.5 flex items-center gap-3.5">
+                      <Building2 className="w-4 h-4 text-zinc-500 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">
+                          Universitas / Perguruan Tinggi
+                        </span>
+                        {isEditing ? (
+                          <input
+                            type="text"
+                            value={university}
+                            onChange={(e) => setUniversity(e.target.value)}
+                            placeholder="Contoh: Universitas Esa Unggul"
+                            className="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-[#161922] border border-white/[0.1] text-xs sm:text-sm text-zinc-100 focus:outline-none focus:border-amber-400"
+                          />
+                        ) : (
+                          <p className="text-xs sm:text-sm font-medium text-zinc-100 mt-0.5 truncate">
+                            {university || 'Belum diatur'}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Baris 4: Jurusan */}
+                    <div className="px-4 py-3.5 flex items-center gap-3.5">
+                      <GraduationCap className="w-4 h-4 text-zinc-500 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">
+                          Jurusan / Program Studi
+                        </span>
+                        {isEditing ? (
+                          <select
+                            value={majorId}
+                            onChange={(e) => setMajorId(e.target.value)}
+                            className="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-[#161922] border border-white/[0.1] text-xs sm:text-sm text-zinc-100 focus:outline-none focus:border-amber-400"
+                          >
+                            <option value="">Semua Jurusan / Belum Dipilih</option>
+                            {majors.map((m) => (
+                              <option key={m.id} value={m.id}>
+                                {m.name}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <p className="text-xs sm:text-sm font-medium text-zinc-100 mt-0.5 truncate">
+                            {selectedMajorName}
+                          </p>
+                        )}
+                      </div>
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                      Universitas / Perguruan Tinggi
-                    </label>
-                    <div className="relative">
-                      <Building2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-                      <input
-                        type="text"
-                        value={university}
-                        onChange={(e) => setUniversity(e.target.value)}
-                        placeholder="Contoh: Universitas Esa Unggul"
-                        className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#0C0D12] border border-white/[0.08] surface-3d-recessed text-xs sm:text-sm text-zinc-100 focus:outline-none focus:border-amber-400"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                      Jurusan / Program Studi
-                    </label>
-                    <div className="relative">
-                      <GraduationCap className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-                      <select
-                        value={majorId}
-                        onChange={(e) => setMajorId(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#0C0D12] border border-white/[0.08] surface-3d-recessed text-xs sm:text-sm text-zinc-100 focus:outline-none focus:border-amber-400"
+                  {isEditing && (
+                    <div className="mt-4 flex items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsEditing(false);
+                          setName(user.name || '');
+                          setUniversity(user.university || '');
+                          setMajorId(user.majorId || '');
+                          setAvatarUrl(user.avatarUrl || null);
+                          setFeedback(null);
+                        }}
+                        className="px-4 py-2.5 rounded-lg bg-[#161922] hover:bg-[#1D212D] border border-white/[0.08] text-xs font-medium text-zinc-300"
                       >
-                        <option value="">Semua Jurusan / Belum Dipilih</option>
-                        {majors.map((m) => (
-                          <option key={m.id} value={m.id}>
-                            {m.name}
-                          </option>
-                        ))}
-                      </select>
+                        Batal
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={saving}
+                        className="flex-1 py-2.5 px-4 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-semibold text-xs sm:text-sm btn-3d inline-flex items-center justify-center gap-2 disabled:opacity-50"
+                      >
+                        <Save className="w-4 h-4" />
+                        <span>{saving ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
+                      </button>
                     </div>
-                  </div>
+                  )}
                 </div>
-
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="w-full py-2.5 px-4 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-semibold text-xs sm:text-sm btn-3d inline-flex items-center justify-center gap-2 disabled:opacity-50"
-                >
-                  <Save className="w-4 h-4" />
-                  <span>{saving ? 'Menyimpan...' : 'Simpan Profil'}</span>
-                </button>
               </form>
             </div>
 

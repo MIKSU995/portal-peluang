@@ -186,6 +186,62 @@ class EthicalScraperPipeline:
 
         return self.robot_parsers[domain].can_fetch(settings.USER_AGENT, url)
 
+    def parse_custom_html(self, domain: str, soup: BeautifulSoup) -> dict:
+        """Parser HTML spesifik per domain target. Kembalikan dict berisi 'description' atau 'deadline' jika ditemukan."""
+        extracted = {}
+
+        if "simbelmawa.kemdiktisaintek.go.id" in domain:
+            # Contoh selector untuk mengambil ringkasan pengumuman terbaru di SIMBELMAWA
+            article = soup.select_one(".post-content, .entry-content, article p")
+            if article:
+                extracted["description"] = sanitize_html(article.get_text(" ", strip=True))
+
+        elif "djarumbeasiswaplus.org" in domain:
+            section = soup.select_one(".hero-description, .about-section p, main p")
+            if section:
+                extracted["description"] = sanitize_html(section.get_text(" ", strip=True))
+
+        elif "gotocompany.com" in domain:
+            intro = soup.select_one("[data-testid='hero-description'], main p")
+            if intro:
+                extracted["description"] = sanitize_html(intro.get_text(" ", strip=True))
+
+        elif "magentaku.id" in domain:
+            banner = soup.select_one(".banner-desc, .hero-subtitle, main p")
+            if banner:
+                extracted["description"] = sanitize_html(banner.get_text(" ", strip=True))
+
+        return extracted
+
+    def fetch_live_metadata(self, url: str) -> dict:
+        """Mengambil meta description & konten HTML spesifik dari situs resmi jika tersedia"""
+        if not self.can_fetch(url):
+            logger.warning(f"Robots.txt melarang crawling pada URL: {url}")
+            return {}
+
+        time.sleep(settings.REQUEST_DELAY_SECONDS)
+        try:
+            response = self.client.get(url)
+            if response.status_code >= 400:
+                return {}
+
+            soup = BeautifulSoup(response.text, "html.parser")
+            domain = extract_domain(url)
+
+            # 1. Coba parser spesifik per situs target
+            custom_data = self.parse_custom_html(domain, soup)
+            if custom_data.get("description") and len(custom_data["description"]) > 45:
+                return custom_data
+
+            # 2. Fallback ke meta description / og:description
+            meta_desc = soup.find("meta", attrs={"name": "description"}) or soup.find("meta", attrs={"property": "og:description"})
+            if meta_desc and meta_desc.get("content"):
+                return {"description": sanitize_html(meta_desc.get("content"))}
+            return {}
+        except Exception as err:
+            logger.info(f"Info fetch {url}: {err} (menggunakan deskripsi terkurasi)")
+            return {}
+
     def fetch_live_metadata(self, url: str) -> str:
         """Mengambil meta description langsung dari situs resmi jika tersedia"""
         if not self.can_fetch(url):
@@ -219,7 +275,8 @@ class EthicalScraperPipeline:
                 if raw["deadline"] <= datetime.utcnow():
                     continue
 
-                live_meta = self.fetch_live_metadata(raw["source_url"])
+                live_data = self.fetch_live_metadata(raw["source_url"])
+                live_meta = live_data.get("description", "")
                 description = live_meta if len(live_meta) > 45 else raw["fallback_desc"]
                 clean_description = sanitize_html(description)
 

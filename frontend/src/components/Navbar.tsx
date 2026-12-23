@@ -178,13 +178,13 @@ export function Navbar({ onSelectOpportunity }: NavbarProps = {}) {
                 onClick={() => setMenuOpen((prev) => !prev)}
                 className="h-9 flex items-center gap-2 bg-[#161922] hover:bg-[#1D212D] border border-white/[0.08] pl-2 pr-3 rounded-lg transition-colors"
               >
-                <div className="w-5 h-5 rounded bg-amber-400 text-zinc-950 font-bold flex items-center justify-center text-[11px] overflow-hidden">
-                  {user.avatarUrl ? (
-                    <img
-                      src={user.avatarUrl}
-                      alt={user.name || 'Foto Profil'}
-                      className="w-full h-full object-cover"
-                    />
+               <div className="w-7 h-7 rounded-full bg-amber-400 text-zinc-950 font-bold flex items-center justify-center text-[11px] overflow-hidden shrink-0">
+              {user.avatarUrl ? (
+             <img
+             src={user.avatarUrl}
+             alt={user.name || 'Foto Profil'}
+             className="w-full h-full object-cover object-top"
+            />
                   ) : user.name ? (
                     user.name[0].toUpperCase()
                   ) : (

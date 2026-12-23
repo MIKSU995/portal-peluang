@@ -219,7 +219,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
         {user ? (
           <div className="p-2.5 rounded-xl bg-[#161922] border border-white/[0.08] flex items-center justify-between gap-2">
             <Link href="/profil" className="flex items-center gap-2.5 min-w-0 flex-1 group">
-              <div className="w-7 h-7 rounded-lg bg-amber-400 text-zinc-950 font-bold text-xs flex items-center justify-center flex-shrink-0 overflow-hidden">
+              <div className="w-7 h-7 rounded-full bg-amber-400 text-zinc-950 font-bold text-xs flex items-center justify-center overflow-hidden shrink-0">
                 {user.avatarUrl ? (
                   <img
                     src={user.avatarUrl}
