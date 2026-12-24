@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
@@ -17,12 +17,27 @@ interface Opportunity {
   status?: string;
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
+
+const getToken = () =>
+  typeof window !== 'undefined' ? localStorage.getItem('kesempatankita_token') : null;
+
+const getScraperBadgeClass = (status: string) => {
+  const normalized = status.toUpperCase();
+  if (normalized === 'SUCCESS') {
+    return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+  }
+  if (normalized === 'ERROR' || normalized === 'FAILED' || normalized === 'UNAUTHORIZED') {
+    return 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+  }
+  return 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+};
 
 export default function AdminDashboardPage() {
   const router = useRouter();
   const { user } = useAuth();
   const [authChecked, setAuthChecked] = useState(false);
+  const [isAuthorized, setIsAuthorized] = useState(false);
 
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,13 +66,12 @@ export default function AdminDashboardPage() {
     isVerified: false,
   });
 
-  const getToken = () => (typeof window !== 'undefined' ? localStorage.getItem('token') : null);
-
-  const fetchOpportunities = async () => {
+  const fetchOpportunities = useCallback(async () => {
     try {
       setLoading(true);
       const token = getToken();
-      const res = await fetch(`${API_URL}/api/v1/opportunities`, {
+      const res = await fetch(`${API_URL}/api/v1/opportunities?limit=100&includeExpired=true`, {
+        cache: 'no-store',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!res.ok) throw new Error('Gagal memuat peluang');
@@ -68,15 +82,28 @@ export default function AdminDashboardPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const fetchScraperStatus = async () => {
+  const fetchScraperStatus = useCallback(async () => {
     try {
       const token = getToken();
       const res = await fetch(`${API_URL}/api/v1/opportunities/scraper-status`, {
+        cache: 'no-store',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
-      if (!res.ok) return;
+
+      if (!res.ok) {
+        setScraperStatus((prev) => ({
+          ...prev,
+          status: res.status === 401 || res.status === 403 ? 'UNAUTHORIZED' : 'ERROR',
+          lastRun:
+            res.status === 401 || res.status === 403
+              ? 'Sesi habis, silakan login ulang'
+              : `Gagal memuat (${res.status})`,
+        }));
+        return;
+      }
+
       const json = await res.json();
       if (json.data) {
         const log = json.data;
@@ -94,26 +121,49 @@ export default function AdminDashboardPage() {
       }
     } catch (err) {
       console.error('Gagal memuat status scraper:', err);
+      setScraperStatus((prev) => ({
+        ...prev,
+        status: 'ERROR',
+        lastRun: 'Gagal terhubung ke API',
+      }));
     }
-  };
+  }, []);
 
-  // Proteksi Route: Redirect jika belum login atau bukan ADMIN
+  // Proteksi Route: cek state AuthContext + fallback localStorage agar tidak terlempar saat refresh
   useEffect(() => {
-    setAuthChecked(true);
-    if (!user || user.role !== 'ADMIN') {
-      router.replace('/');
+    let activeUser = user;
+    if (!activeUser && typeof window !== 'undefined') {
+      const savedUserRaw = localStorage.getItem('kesempatankita_user');
+      if (savedUserRaw) {
+        try {
+          activeUser = JSON.parse(savedUserRaw);
+        } catch {
+          activeUser = null;
+        }
+      }
     }
+
+    const activeToken = getToken();
+    if (!activeUser || activeUser.role !== 'ADMIN' || !activeToken) {
+      setIsAuthorized(false);
+      setAuthChecked(true);
+      router.replace('/');
+      return;
+    }
+
+    setIsAuthorized(true);
+    setAuthChecked(true);
   }, [user, router]);
 
   useEffect(() => {
-    if (authChecked && user?.role === 'ADMIN') {
+    if (authChecked && isAuthorized) {
       fetchOpportunities();
       fetchScraperStatus();
     }
-  }, [authChecked, user]);
+  }, [authChecked, isAuthorized, fetchOpportunities, fetchScraperStatus]);
 
   // Cegah tampilan dashboard berkedip sebelum verifikasi role selesai
-  if (!authChecked || !user || user.role !== 'ADMIN') {
+  if (!authChecked || !isAuthorized) {
     return (
       <div className="min-h-screen bg-[#070C1E] text-zinc-300 flex items-center justify-center">
         <p className="text-sm animate-pulse">Memverifikasi hak akses Admin...</p>
@@ -136,14 +186,19 @@ export default function AdminDashboardPage() {
         setOpportunities((prev) =>
           prev.map((opp) => (opp.id === item.id ? { ...opp, isVerified: !opp.isVerified } : opp))
         );
+      } else {
+        const errData = await res.json().catch(() => null);
+        alert(errData?.message || `Gagal memperbarui verifikasi (HTTP ${res.status}).`);
       }
     } catch (err) {
       console.error('Gagal update verifikasi:', err);
+      alert('Terjadi kesalahan jaringan saat memperbarui verifikasi.');
     }
   };
 
   const handleArchive = async (item: Opportunity) => {
-    if (!confirm(`Arsipkan peluang "${item.title}"?`)) return;
+    const actionLabel = item.isArchived ? 'Pulihkan' : 'Arsipkan';
+    if (!confirm(`${actionLabel} peluang "${item.title}"?`)) return;
     const token = getToken();
     try {
       const res = await fetch(`${API_URL}/api/v1/opportunities/${item.id}`, {
@@ -158,9 +213,13 @@ export default function AdminDashboardPage() {
         setOpportunities((prev) =>
           prev.map((opp) => (opp.id === item.id ? { ...opp, isArchived: !opp.isArchived } : opp))
         );
+      } else {
+        const errData = await res.json().catch(() => null);
+        alert(errData?.message || `Gagal ${actionLabel.toLowerCase()} peluang (HTTP ${res.status}).`);
       }
     } catch (err) {
       console.error('Gagal mengarsipkan:', err);
+      alert(`Terjadi kesalahan jaringan saat ${actionLabel.toLowerCase()} peluang.`);
     }
   };
 
@@ -209,10 +268,12 @@ export default function AdminDashboardPage() {
         setIsModalOpen(false);
         fetchOpportunities();
       } else {
-        alert('Gagal menyimpan data. Pastikan sudah login sebagai Admin.');
+        const errData = await res.json().catch(() => null);
+        alert(errData?.message || `Gagal menyimpan data (HTTP ${res.status}). Pastikan sudah login sebagai Admin.`);
       }
     } catch (err) {
       console.error(err);
+      alert('Terjadi kesalahan jaringan saat menyimpan data.');
     }
   };
 
@@ -279,7 +340,11 @@ export default function AdminDashboardPage() {
           <div className="bg-slate-900/70 border border-amber-400/20 rounded-xl p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <p className="text-xs text-amber-400 font-medium">Status Scraper</p>
-              <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <span
+                className={`text-[11px] px-2 py-0.5 rounded-full border ${getScraperBadgeClass(
+                  scraperStatus.status
+                )}`}
+              >
                 {scraperStatus.status}
               </span>
             </div>
