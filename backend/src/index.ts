@@ -1,3 +1,4 @@
+// backend/src/index.ts
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 
@@ -26,15 +27,24 @@ const allowedOrigins = CLIENT_ORIGIN.split(',')
   .map((origin) => origin.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
+// Izinkan seluruh Preview/Branch URL resmi milik project portal-peluang di Vercel
+const vercelPreviewPattern =
+  /^https:\/\/portal-peluang(?:-[a-z0-9-]+)?-fahmihartanto6-5239\.vercel\.app$/i;
+
 // Configuration Middleware
 app.use(
   cors({
     origin: (origin, callback) => {
+      const normalizedOrigin = origin ? origin.replace(/\/+$/, '') : '';
       // Izinkan request tanpa origin (Python scraper, curl, Postman)
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (
+        !normalizedOrigin ||
+        allowedOrigins.includes(normalizedOrigin) ||
+        vercelPreviewPattern.test(normalizedOrigin)
+      ) {
         callback(null, true);
       } else {
-        callback(new Error(`Origin ${origin} tidak diizinkan oleh CORS`));
+        callback(null, false);
       }
     },
     credentials: true,
