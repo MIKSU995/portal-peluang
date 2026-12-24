@@ -1,12 +1,14 @@
-export default function MaintenanceBanner() {
+export function MaintenanceBanner() {
   if (process.env.NEXT_PUBLIC_SHOW_MAINTENANCE_BANNER !== 'true') {
     return null;
   }
 
   return (
-    <div className="w-full bg-amber-500/15 border-b border-amber-500/30 text-amber-300 text-xs sm:text-sm py-2 px-4 text-center">
-      Pemberitahuan: Akan dilakukan pemeliharaan sistem pada [tanggal, jam WIB].
-      Beberapa fitur pembaruan data mungkin sementara tidak tersedia.
+    <div
+      role="status"
+      className="w-full border-b border-amber-300/60 bg-amber-50 px-4 py-2 text-center text-sm font-medium text-amber-900"
+    >
+      Peringatan: Web ini sedang dalam maintenance.
     </div>
   );
 }
