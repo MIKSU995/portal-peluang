@@ -14,6 +14,13 @@ enum Role {
   ADMIN
 }
 
+enum EducationLevel {
+  ALL
+  SMA
+  SMK
+  KULIAH
+}
+
 enum OpportunityCategory {
   MAGANG
   BEASISWA
@@ -28,22 +35,36 @@ enum OpportunityStatus {
   ARCHIVED
 }
 
-model User {
-  id            String            @id @default(uuid())
-  email         String            @unique
-  passwordHash  String
-  name          String
-  role          String            @default("STUDENT")
-  majorId       String?
-  university    String?
-  avatarUrl     String?           @db.LongText
-  createdAt     DateTime          @default(now())
-  updatedAt     DateTime          @updatedAt
+enum TrustStatus {
+  VERIFIED
+  PENDING_REVIEW
+  FLAGGED_FISHY
+}
 
-  major         Major?            @relation(fields: [majorId], references: [id])
+enum ReminderType {
+  OPPORTUNITY
+  ASSIGNMENT
+  OTHER
+}
+
+model User {
+  id             String          @id @default(uuid())
+  email          String          @unique
+  passwordHash   String
+  name           String
+  role           String          @default("STUDENT")
+  educationLevel EducationLevel?
+  majorId        String?
+  university     String? // bisa dipakai untuk nama Kampus / Sekolah
+  avatarUrl      String?         @db.LongText
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  major         Major?             @relation(fields: [majorId], references: [id])
   bookmarks     Bookmark[]
   notifications Notification[]
   applications  UserApplication[]
+  reminders     DeadlineReminder[]
 
   @@index([email])
 }
@@ -52,42 +73,51 @@ model Major {
   id            String             @id @default(uuid())
   name          String             @unique
   category      String
+  level         EducationLevel     @default(ALL)
   users         User[]
   opportunities OpportunityMajor[]
   createdAt     DateTime           @default(now())
 
   @@index([category])
+  @@index([level])
 }
 
 model Opportunity {
-  id             String              @id @default(uuid())
-  title          String              @db.VarChar(255)
-  slug           String              @unique @db.VarChar(191)
-  organizer      String              @db.VarChar(191)
-  category       OpportunityCategory
-  description    String              @db.Text
-  requirements   Json?
-  location       String              @default("Remote / Nasional")
-  stipendOrPrize String?
-  sourceUrl      String              @db.Text
-  sourceDomain   String              @db.VarChar(191)
-  contentHash    String              @unique @db.VarChar(191)
-  deadline       DateTime
-  isVerified     Boolean             @default(false)
-  status         OpportunityStatus   @default(ACTIVE)
-  viewsCount     Int                 @default(0)
+  id               String              @id @default(uuid())
+  title            String              @db.VarChar(255)
+  slug             String              @unique @db.VarChar(191)
+  organizer        String              @db.VarChar(191)
+  category         OpportunityCategory
+  description      String              @db.Text
+  requirements     Json?
+  location         String              @default("Remote / Nasional")
+  stipendOrPrize   String?
+  sourceUrl        String              @db.Text
+  officialApplyUrl String?             @db.Text
+  sourceDomain     String              @db.VarChar(191)
+  contentHash      String              @unique @db.VarChar(191)
+  deadline         DateTime
+  targetEducation  String              @default("ALL") @db.VarChar(50) // contoh: "ALL", "SMA,SMK", "KULIAH"
+  isVerified       Boolean             @default(false)
+  trustStatus      TrustStatus         @default(PENDING_REVIEW)
+  trustReason      String?             @db.Text
+  lastVerifiedAt   DateTime?
+  status           OpportunityStatus   @default(ACTIVE)
+  viewsCount       Int                 @default(0)
 
-  majors         OpportunityMajor[]
-  bookmarks      Bookmark[]
-  applications   UserApplication[]
-  teamPosts      TeamPost[]
+  majors       OpportunityMajor[]
+  bookmarks    Bookmark[]
+  applications UserApplication[]
+  teamPosts    TeamPost[]
+  reminders    DeadlineReminder[]
 
-  createdAt      DateTime            @default(now())
-  updatedAt      DateTime            @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([category, status])
   @@index([deadline])
   @@index([isVerified])
+  @@index([trustStatus, status])
   @@index([contentHash])
 }
 
@@ -103,14 +133,14 @@ model OpportunityMajor {
 }
 
 model Bookmark {
-  id                  String      @id @default(uuid())
+  id                  String   @id @default(uuid())
   userId              String
   opportunityId       String
-  hasNotifiedDeadline Boolean     @default(false)
-  createdAt           DateTime    @default(now())
+  hasNotifiedDeadline Boolean  @default(false)
+  createdAt           DateTime @default(now())
 
-  user                User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  opportunity         Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
 
   @@unique([userId, opportunityId])
   @@index([userId])
@@ -118,31 +148,53 @@ model Bookmark {
 }
 
 model Notification {
-  id            String      @id @default(uuid())
+  id            String   @id @default(uuid())
   userId        String
-  type          String      @default("INFO")
+  type          String   @default("INFO")
   title         String
-  message       String      @db.Text
+  message       String   @db.Text
   opportunityId String?
   linkUrl       String?
-  isRead        Boolean     @default(false)
-  createdAt     DateTime    @default(now())
+  isRead        Boolean  @default(false)
+  createdAt     DateTime @default(now())
 
-  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, isRead])
 }
 
+model DeadlineReminder {
+  id                String       @id @default(uuid())
+  userId            String
+  opportunityId     String?
+  type              ReminderType @default(ASSIGNMENT)
+  title             String       @db.VarChar(191)
+  courseName        String?      @db.VarChar(120) // untuk tugas dosen / mata kuliah
+  notes             String?      @db.Text
+  dueAt             DateTime
+  remindBeforeHours Int          @default(24)
+  isNotified        Boolean      @default(false)
+  isCompleted       Boolean      @default(false)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  opportunity Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+
+  @@index([userId, dueAt, isCompleted])
+  @@index([opportunityId])
+}
+
 model UserApplication {
-  id            String      @id @default(uuid())
+  id            String   @id @default(uuid())
   userId        String
   opportunityId String
-  status        String      @default("TERKIRIM")
-  appliedAt     DateTime    @default(now())
-  notes         String?     @db.Text
+  status        String   @default("TERKIRIM")
+  appliedAt     DateTime @default(now())
+  notes         String?  @db.Text
 
-  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
 
   @@unique([userId, opportunityId])
   @@index([userId])
@@ -150,17 +202,17 @@ model UserApplication {
 }
 
 model TeamPost {
-  id             String      @id @default(uuid())
+  id             String   @id @default(uuid())
   opportunityId  String
   leaderName     String
   leaderMajor    String
-  neededRoles    String      @db.Text
-  description    String?     @db.Text
-  contactChannel String      @default("whatsapp")
+  neededRoles    String   @db.Text
+  description    String?  @db.Text
+  contactChannel String   @default("whatsapp")
   contactValue   String
-  createdAt      DateTime    @default(now())
+  createdAt      DateTime @default(now())
 
-  opportunity    Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
 
   @@index([opportunityId])
 }

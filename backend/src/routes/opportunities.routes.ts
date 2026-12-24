@@ -1,11 +1,15 @@
+// backend/src/routes/opportunities.routes.ts
 import { Router, Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 import {
   getOpportunities,
   getMajors,
   getRecommended,
+  getAdminOpportunities,
   getOpportunityBySlug,
   createOpportunity,
+  updateOpportunity,
+  deleteOpportunity,
   ingestOpportunity,
 } from '../controllers/opportunities.controller';
 import { authenticateToken, requireRole } from '../middlewares/auth.middleware';
@@ -19,7 +23,7 @@ router.get('/', getOpportunities);
 router.get('/majors', getMajors);
 router.get('/recommended', getRecommended);
 
-// Admin Only: Ambil status eksekusi scraper terakhir (diletakkan SEBELUM /:slug)
+// Admin Only Routes (selalu diletakkan SEBELUM /:slug)
 router.get(
   '/scraper-status',
   authenticateToken,
@@ -35,6 +39,13 @@ router.get(
       res.status(500).json({ status: 'error', message: 'Gagal mengambil status scraper' });
     }
   }
+);
+
+router.get(
+  '/admin/list',
+  authenticateToken,
+  requireRole(['ADMIN']),
+  getAdminOpportunities
 );
 
 // Internal Scraper Routes
@@ -63,8 +74,10 @@ router.post('/scraper-log', verifyScraperSecret, async (req: Request, res: Respo
   }
 });
 
-// Protected Route: Hanya ADMIN yang bisa menambah peluang baru
+// Protected Route: CRUD Admin
 router.post('/', authenticateToken, requireRole(['ADMIN']), createOpportunity);
+router.patch('/:id', authenticateToken, requireRole(['ADMIN']), updateOpportunity);
+router.delete('/:id', authenticateToken, requireRole(['ADMIN']), deleteOpportunity);
 
 // Dynamic Route (selalu diletakkan paling bawah)
 router.get('/:slug', getOpportunityBySlug);

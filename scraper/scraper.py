@@ -8,7 +8,12 @@ import httpx
 from bs4 import BeautifulSoup
 from config import settings
 from models import ScrapedOpportunity
-from sanitizer import sanitize_html, extract_domain, is_official_verified_source
+from sanitizer import (
+    sanitize_html,
+    extract_domain,
+    clean_official_url,
+    assess_trust_status,
+)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("KesempatanKitaScraper")
@@ -31,6 +36,7 @@ OFFICIAL_SOURCES = [
         "title": "Informasi Beasiswa & Studi Luar Negeri — Columbia University SPS 2027",
         "organizer": "Columbia University School of Professional Studies",
         "category": "BEASISWA",
+        "target_education": "KULIAH",
         "fallback_desc": "Ruang informasi peluang beasiswa dan program pascasarjana internasional di Columbia University School of Professional Studies. Ditujukan bagi mahasiswa tingkat akhir maupun lulusan yang mempersiapkan studi lanjut ke luar negeri.",
         "requirements": [
             "Lulusan S1/D4 atau mahasiswa tingkat akhir dengan transkrip akademik baik",
@@ -39,7 +45,7 @@ OFFICIAL_SOURCES = [
         ],
         "location": "Luar Negeri (New York, USA)",
         "stipend_or_prize": "Bantuan Biaya Studi & Beasiswa Internasional",
-        "source_url": "https://sps.columbia.edu/landing/sps-brand?utm_campaign=nn-fy2627-brand&utm_source=google&utm_medium=cpc&utm_content=1060554&agency_id=1060554&utm_term=scholarship%20program&campaign_id=24056174310&gad_source=1&gad_campaignid=24056174310&gbraid=0AAAAAphqpw_52WGl0EEB4YIPVAZvUTYQi&gclid=Cj0KCQiA0JPZBhDlARIsABD51_G4i_IwvHNlq7qEMdX9m7maGIASH9UU1Qqg5VZx10sJuFlGJGIAZKEaAnKHEALw_wcB",
+        "source_url": "https://sps.columbia.edu/landing/sps-brand",
         "deadline": datetime(2027, 2, 28),
         "majors": ["Semua Jurusan (Multi-disiplin)"],
     },
@@ -47,6 +53,7 @@ OFFICIAL_SOURCES = [
         "title": "Informasi Program Kreativitas Mahasiswa (PKM) & Menuju PIMNAS 2027",
         "organizer": "SIMBELMAWA Kemdiktisaintek RI",
         "category": "LOMBA",
+        "target_education": "KULIAH",
         "fallback_desc": "Ruang informasi ajang pendanaan dan kompetisi proposal kreativitas ilmiah mahasiswa tingkat nasional (PKM) menuju PIMNAS. Informasi resmi dan pengajuan proposal mengacu pada portal SIMBELMAWA Kemdiktisaintek.",
         "requirements": [
             "Mahasiswa aktif D3/D4/S1 terdaftar di PDDikti",
@@ -63,6 +70,7 @@ OFFICIAL_SOURCES = [
         "title": "MAGENTA BUMN 2027 — Magang Generasi Bertalenta",
         "organizer": "Kementerian BUMN & FHCI",
         "category": "MAGANG",
+        "target_education": "KULIAH",
         "fallback_desc": "Portal magang terpadu di berbagai perusahaan BUMN Indonesia untuk mahasiswa aktif dan fresh graduate guna merasakan pengalaman kerja nyata di ekosistem BUMN.",
         "requirements": [
             "Mahasiswa aktif D3/D4/S1 atau fresh graduate sesuai formasi BUMN",
@@ -79,6 +87,7 @@ OFFICIAL_SOURCES = [
         "title": "Informasi Program Merdeka Belajar Kampus Merdeka (MBKM) 2027",
         "organizer": "Kemdiktisaintek — Portal Informasi MBKM (LLDIKTI VIII)",
         "category": "MBKM",
+        "target_education": "KULIAH",
         "fallback_desc": "Portal informasi resmi program Merdeka Belajar Kampus Merdeka (MBKM) Kemdiktisaintek, mencakup panduan Magang dan Studi Independen serta mekanisme pengakuan SKS bagi mahasiswa aktif.",
         "requirements": [
             "Mahasiswa aktif D2/D3/D4/S1 terdaftar di perguruan tinggi di bawah Kemdiktisaintek",
@@ -95,6 +104,7 @@ OFFICIAL_SOURCES = [
         "title": "Djarum Beasiswa Plus Angkatan 2027/2028",
         "organizer": "Djarum Foundation",
         "category": "BEASISWA",
+        "target_education": "KULIAH",
         "fallback_desc": "Program beasiswa prestasi bagi mahasiswa S1/D4 semester 4 di PTN/PTS mitra, lengkap dengan pelatihan soft skills Nation Building, Character Building, dan Leadership.",
         "requirements": [
             "Mahasiswa aktif S1/D4 semester 4 di perguruan tinggi mitra",
@@ -111,6 +121,7 @@ OFFICIAL_SOURCES = [
         "title": "Informasi GEMASTIK 2027 — Pagelaran Mahasiswa Nasional TIK",
         "organizer": "Pusat Prestasi Nasional (Kemendikdasmen RI)",
         "category": "LOMBA",
+        "target_education": "KULIAH",
         "fallback_desc": "Ruang informasi kompetisi TIK antar mahasiswa se-Indonesia (Pemrograman, Cyber Security, Data Mining, UX Design, IoT, dan Perangkat Lunak). Informasi resmi dikelola oleh Pusat Prestasi Nasional.",
         "requirements": [
             "Mahasiswa aktif D3/D4/S1 terdaftar resmi di PDDikti",
@@ -127,6 +138,7 @@ OFFICIAL_SOURCES = [
         "title": "Beasiswa Unggulan Masyarakat Berprestasi 2027",
         "organizer": "Kementerian Pendidikan Dasar dan Menengah RI",
         "category": "BEASISWA",
+        "target_education": "KULIAH",
         "fallback_desc": "Beasiswa pemerintah bagi mahasiswa berprestasi akademik maupun non-akademik tingkat nasional/internasional untuk jenjang S1, S2, dan S3.",
         "requirements": [
             "Mahasiswa baru atau mahasiswa on-going maksimal semester 3",
@@ -143,6 +155,7 @@ OFFICIAL_SOURCES = [
         "title": "Informasi Digital Talent Scholarship (FGA) 2027",
         "organizer": "Kementerian Komunikasi dan Digital RI (Komdigi)",
         "category": "MBKM",
+        "target_education": "KULIAH",
         "fallback_desc": "Ruang informasi program pengembangan talenta digital nasional (Cloud Computing, AI, Cyber Security, Data Science) dari Kementerian Komunikasi dan Digital RI. Pantau pengumuman resmi pada portal Komdigi.",
         "requirements": [
             "Warga Negara Indonesia, mahasiswa tingkat akhir atau fresh graduate",
@@ -159,6 +172,7 @@ OFFICIAL_SOURCES = [
         "title": "Peluang Magang & Karir Mahasiswa GoTo Group 2027",
         "organizer": "GoTo Group (Gojek, Tokopedia & GoTo Financial)",
         "category": "MAGANG",
+        "target_education": "KULIAH",
         "fallback_desc": "Ruang informasi peluang magang dan pengembangan talenta muda di ekosistem GoTo Group untuk mahasiswa bidang Engineering, Product, Data, dan Bisnis.",
         "requirements": [
             "Mahasiswa aktif S1/D4 Ilmu Komputer, Teknik Informatika, Bisnis, atau setara",
@@ -199,6 +213,19 @@ class EthicalScraperPipeline:
                 return True
 
         return self.robot_parsers[domain].can_fetch(settings.USER_AGENT, url)
+
+    def try_upgrade_https(self, url: str) -> str:
+        """Mencoba menaikkan tautan http:// ke https:// apabila server mendukung TLS."""
+        if not url.startswith("http://"):
+            return url
+        https_url = "https://" + url[len("http://"):]
+        try:
+            resp = self.client.head(https_url, timeout=5.0)
+            if resp.status_code < 400 or resp.status_code in (403, 405):
+                return https_url
+        except Exception:
+            pass
+        return url
 
     def parse_custom_html(self, domain: str, soup: BeautifulSoup) -> dict:
         """Parser HTML spesifik per domain target. Kembalikan dict berisi 'description' atau 'deadline' jika ditemukan."""
@@ -273,11 +300,12 @@ class EthicalScraperPipeline:
             logger.debug(f"Lewati pengiriman ScraperLog (endpoint belum aktif): {e}")
 
     def process_and_ingest(self):
-        """Pipeline utama: Live Verify -> Sanitize -> Deduplication Check -> Ingest ke Backend API"""
+        """Pipeline utama: Clean URL -> Live Verify -> Sanitize -> Trust Check -> Deduplication -> Ingest"""
         logger.info(f"Memulai scraping dari {len(OFFICIAL_SOURCES)} sumber resmi terpercaya...")
 
         ingested_count = 0
         skipped_count = 0
+        flagged_count = 0
         error_count = 0
         now_utc = datetime.now(timezone.utc)
 
@@ -289,14 +317,29 @@ class EthicalScraperPipeline:
                 if deadline_utc <= now_utc:
                     continue
 
-                live_data = self.fetch_live_metadata(raw["source_url"])
+                cleaned_source_url = self.try_upgrade_https(clean_official_url(raw["source_url"]))
+                cleaned_apply_url = self.try_upgrade_https(
+                    clean_official_url(raw.get("official_apply_url") or cleaned_source_url)
+                )
+                domain = extract_domain(cleaned_apply_url)
+
+                live_data = self.fetch_live_metadata(cleaned_source_url)
                 live_meta = live_data.get("description", "")
                 description = live_meta if len(live_meta) > 45 else raw["fallback_desc"]
                 clean_description = sanitize_html(description)
 
-                source_url = raw["source_url"]
-                domain = extract_domain(source_url)
-                is_verified = is_official_verified_source(source_url)
+                trust_status, trust_reason, is_verified = assess_trust_status(
+                    title=raw["title"],
+                    description=clean_description,
+                    requirements=raw["requirements"],
+                    source_url=cleaned_source_url,
+                    official_apply_url=cleaned_apply_url,
+                    category=raw["category"],
+                )
+
+                if trust_status == "FLAGGED_FISHY":
+                    flagged_count += 1
+                    logger.warning(f"🚩 Ditandai mencurigakan ({trust_reason}): {raw['title']}")
 
                 # Gunakan hash deterministik (identik dengan seed.ts)
                 content_hash = generate_content_hash(raw["title"], raw["organizer"])
@@ -309,11 +352,15 @@ class EthicalScraperPipeline:
                     requirements=raw["requirements"],
                     location=raw.get("location", "Nasional"),
                     stipend_or_prize=raw.get("stipend_or_prize"),
-                    source_url=source_url,
+                    source_url=cleaned_source_url,
+                    official_apply_url=cleaned_apply_url,
                     source_domain=domain,
                     content_hash=content_hash,
                     deadline=deadline_utc,
+                    target_education=raw.get("target_education", "KULIAH"),
                     is_verified=is_verified,
+                    trust_status=trust_status,
+                    trust_reason=trust_reason,
                     majors=raw.get("majors", ["Semua Jurusan (Multi-disiplin)"]),
                 )
 
@@ -325,7 +372,7 @@ class EthicalScraperPipeline:
                 )
 
                 if response.status_code == 201:
-                    logger.info(f"✅ Berhasil mengimpor: {item.title}")
+                    logger.info(f"✅ Berhasil mengimpor [{item.trust_status}]: {item.title}")
                     ingested_count += 1
                 elif response.status_code == 409:
                     logger.info(f"⏭️ Duplikasi terdeteksi (Dilewati): {item.title} [Hash: {content_hash[:8]}...]")
@@ -338,7 +385,7 @@ class EthicalScraperPipeline:
                 logger.error(f"❌ Kesalahan pemrosesan item: {e}")
                 error_count += 1
 
-        summary = f"Masuk: {ingested_count}, Duplikat Dilewati: {skipped_count}"
+        summary = f"Masuk: {ingested_count}, Duplikat Dilewati: {skipped_count}, Flagged: {flagged_count}"
         logger.info(f"🏁 Pipeline Scraper Selesai. {summary}")
         self.report_scraper_log(
             status="SUCCESS" if error_count == 0 else "FAILED",
