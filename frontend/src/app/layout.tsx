@@ -3,7 +3,7 @@ import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import Navbar from '@/components/Navbar';
 import { AuthProvider } from '@/context/AuthContext';
 import './globals.css';
-import MaintenanceBanner from '@/components/MaintenanceBanner';
+import { MaintenanceBanner } from '@/components/MaintenanceBanner';
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
