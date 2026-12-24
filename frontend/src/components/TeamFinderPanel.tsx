@@ -16,6 +16,7 @@ import {
 import { OpportunityItem } from '@/app/page';
 import { useAuth } from '@/context/AuthContext';
 import { Tilt3D } from '@/components/Tilt3D';
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
 
 export interface TeamPostItem {
   id: string;
@@ -77,7 +78,7 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
     setLoading(true);
     try {
       const q = oppId && oppId !== 'ALL' ? `?opportunityId=${encodeURIComponent(oppId)}` : '';
-      const res = await fetch(`http://localhost:5000/api/v1/teams${q}`);
+      const res = await fetch(`${API_URL}/api/v1/teams${q}`);
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data)) setPosts(data);
@@ -113,7 +114,7 @@ export const TeamFinderPanel: React.FC<TeamFinderPanelProps> = ({
         .map((r) => r.trim())
         .filter(Boolean);
 
-      const res = await fetch('http://localhost:5000/api/v1/teams', {
+     const res = await fetch(`${API_URL}/api/v1/teams`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

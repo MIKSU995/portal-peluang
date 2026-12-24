@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { X, Mail, Lock, User as UserIcon, Building2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
 
 export interface AuthModalProps {
   isOpen: boolean;
@@ -41,7 +42,7 @@ export function AuthModal({
           ? { email, password }
           : { email, password, name, university };
 
-      const res = await fetch(`http://localhost:5000${endpoint}`, {
+      const res = await fetch(`${API_URL}${endpoint}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(bodyData),
