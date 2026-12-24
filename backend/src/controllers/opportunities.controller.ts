@@ -162,17 +162,17 @@ export const getOpportunityBySlug = async (req: Request, res: Response) => {
 // POST /api/v1/opportunities/ingest (Internal Scraper Pipeline)
 export const ingestOpportunity = async (req: Request, res: Response) => {
   try {
-    const body = req.body;
-    const title = body.title;
-    const organizer = body.organizer;
+    const body = req.body ?? {};
+    const title = String(body.title || '').trim();
+    const organizer = String(body.organizer || '').trim();
     const category = String(body.category || 'MAGANG').toUpperCase() as OpportunityCategory;
     const description = body.description;
     const requirements = body.requirements ?? [];
-    const location = body.location || 'Nasional / Remote';
+    const location = String(body.location || 'Nasional / Remote').trim();
     const stipendOrPrize = body.stipend_or_prize || body.stipendOrPrize || null;
-    const sourceUrl = body.source_url || body.sourceUrl;
-    const sourceDomain = body.source_domain || body.sourceDomain || '';
-    const contentHash = body.content_hash || body.contentHash;
+    const sourceUrl = String(body.source_url || body.sourceUrl || '').trim();
+    const sourceDomain = String(body.source_domain || body.sourceDomain || '').trim();
+    const contentHash = String(body.content_hash || body.contentHash || '').trim();
     const deadline = new Date(body.deadline);
     const isVerified = body.is_verified ?? body.isVerified ?? false;
 
@@ -180,7 +180,15 @@ export const ingestOpportunity = async (req: Request, res: Response) => {
       return res.status(400).json({ status: 'error', message: 'Payload scraper tidak lengkap.' });
     }
 
-    const existing = await prisma.opportunity.findUnique({ where: { contentHash } });
+    // Cek duplikat berdasarkan contentHash atau kombinasi title + organizer
+    const existing = await prisma.opportunity.findFirst({
+      where: {
+        OR: [
+          { contentHash },
+          { title, organizer },
+        ],
+      },
+    });
     if (existing) {
       return res.status(409).json({ status: 'conflict', message: 'Peluang sudah ada (duplikat).' });
     }
@@ -209,6 +217,14 @@ export const ingestOpportunity = async (req: Request, res: Response) => {
 
     return res.status(201).json({ status: 'success', data: created });
   } catch (error) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      (error as { code?: string }).code === 'P2002'
+    ) {
+      return res.status(409).json({ status: 'conflict', message: 'Peluang sudah ada (duplikat).' });
+    }
     console.error('ingestOpportunity error:', error);
     return res.status(500).json({ status: 'error', message: 'Gagal ingest data peluang', error });
   }
