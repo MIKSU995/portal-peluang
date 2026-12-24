@@ -17,8 +17,13 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:3000,http://localhost:3001';
 
-// Parse daftar origin yang diizinkan dari environment variable
-const allowedOrigins = CLIENT_ORIGIN.split(',').map((origin) => origin.trim());
+// Diperlukan agar express-rate-limit membaca IP asli di balik proxy Vercel
+app.set('trust proxy', 1);
+
+// Parse daftar origin yang diizinkan (hapus trailing slash jika ada)
+const allowedOrigins = CLIENT_ORIGIN.split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
 
 // Configuration Middleware
 app.use(
@@ -63,18 +68,21 @@ app.use((req: Request, res: Response) => {
   });
 });
 
-// Inisialisasi Job Otomatis (Cron)
-try {
-  initReminderCron();
-  initCleanupJob();
-} catch (cronError) {
-  console.error('⚠️ Warning: Gagal menginisialisasi salah satu cron job:', cronError);
+// Jalankan cron job dan listener hanya di lingkungan non-serverless (lokal)
+if (!process.env.VERCEL) {
+  try {
+    initReminderCron();
+    initCleanupJob();
+  } catch (cronError) {
+    console.error('⚠️ Warning: Gagal menginisialisasi salah satu cron job:', cronError);
+  }
+
+  app.listen(PORT, () => {
+    console.log('===============================================');
+    console.log(`🚀 Server running on port ${PORT}`);
+    console.log(`🌐 Client Origins allowed: ${allowedOrigins.join(', ')}`);
+    console.log('===============================================');
+  });
 }
 
-// Jalankan Express Server
-app.listen(PORT, () => {
-  console.log('===============================================');
-  console.log(`🚀 KesempatanKita API Server Running on port ${PORT}`);
-  console.log(`🌍 Client Origins allowed: ${allowedOrigins.join(', ')}`);
-  console.log('===============================================');
-});
+export default app;
