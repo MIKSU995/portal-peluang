@@ -13,9 +13,11 @@ import {
   ClipboardList,
   Users,
   Clock,
+  MessageSquarePlus,
   X,
 } from 'lucide-react';
 import { AuthModal } from '@/components/AuthModal';
+import { FeedbackModal } from '@/components/FeedbackModal';
 import { OpportunityModal } from '@/components/OpportunityModal';
 import { Tilt3D } from '@/components/Tilt3D';
 import { useAuth } from '@/context/AuthContext';
@@ -52,6 +54,7 @@ export default function LandingPage() {
   const [selectedOpportunity, setSelectedOpportunity] = useState<OpportunityItem | null>(
     null
   );
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -467,12 +470,48 @@ export default function LandingPage() {
         />
       )}
 
+      <FeedbackModal
+        isOpen={isFeedbackOpen}
+        onClose={() => setIsFeedbackOpen(false)}
+      />
+
       <footer className="border-t border-white/[0.08] py-7 text-xs text-zinc-500">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>© 2026 KesempatanKita — Portal Peluang Mahasiswa Indonesia</span>
-          <span className="font-mono-num text-[11px]">
-            Sumber Resmi: Magang • Beasiswa • Kompetisi • MBKM
-          </span>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <span>© 2026 KesempatanKita — Portal Peluang Pelajar &amp; Mahasiswa</span>
+          <div className="flex flex-wrap items-center justify-center gap-3 text-[11px]">
+            <button
+              type="button"
+              onClick={() => setIsFeedbackOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#161922] hover:bg-[#1D212D] border border-white/[0.08] text-amber-400 font-medium transition-colors"
+            >
+              <MessageSquarePlus className="w-3.5 h-3.5" />
+              <span>Masukan &amp; Saran</span>
+            </button>
+            <a
+              href="https://wa.me/6285283905537"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-zinc-200 transition-colors"
+            >
+              WA: 085283905537
+            </a>
+            <span className="text-zinc-700">•</span>
+            <a
+              href="https://instagram.com/fahmixs_12"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-zinc-200 transition-colors"
+            >
+              IG: @fahmixs_12
+            </a>
+            <span className="text-zinc-700">•</span>
+            <a
+              href="mailto:fahmihartanto6@gmail.com"
+              className="hover:text-zinc-200 transition-colors"
+            >
+              fahmihartanto6@gmail.com
+            </a>
+          </div>
         </div>
       </footer>
     </div>

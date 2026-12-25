@@ -20,8 +20,10 @@ import {
   X,
   ShieldCheck,
   Clock,
+  MessageSquarePlus,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { FeedbackModal } from '@/components/FeedbackModal';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
 import {
   fetchUserNotifications,
@@ -75,6 +77,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   const router = useRouter();
   const { user, token, logout, openAuthModal } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>(WORKSPACE_NOTIFICATIONS);
 
   useEffect(() => {
@@ -211,8 +214,20 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
         </div>
       </div>
 
-      {/* Footer Sidebar: Beranda & Akun */}
+      {/* Footer Sidebar: Masukan, Beranda & Akun */}
       <div className="space-y-2 pt-4 border-t border-white/[0.07]">
+        <button
+          type="button"
+          onClick={() => {
+            setMobileOpen(false);
+            setIsFeedbackOpen(true);
+          }}
+          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-amber-300 hover:bg-amber-400/10 transition-colors"
+        >
+          <MessageSquarePlus className="w-4 h-4 text-amber-400" />
+          <span>Masukan &amp; Saran</span>
+        </button>
+
         <Link
           href="/"
           className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04] transition-colors"
@@ -350,6 +365,11 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
           {children}
         </div>
       </div>
+
+      <FeedbackModal
+        isOpen={isFeedbackOpen}
+        onClose={() => setIsFeedbackOpen(false)}
+      />
     </div>
   );
 };
