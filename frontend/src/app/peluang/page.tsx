@@ -20,6 +20,8 @@ import {
   FileText,
   CheckSquare,
   BellPlus,
+  SlidersHorizontal,
+  ChevronDown,
 } from 'lucide-react';
 import { WorkspaceShell } from '@/components/WorkspaceShell';
 import { AuthModal } from '@/components/AuthModal';
@@ -88,6 +90,8 @@ function PeluangContent() {
   const [trackerStatus, setTrackerStatus] = useState<TrackerStatus>('saved');
   const [trackerNotes, setTrackerNotes] = useState('');
   const [trackerSavedToast, setTrackerSavedToast] = useState(false);
+  const [showAdvancedFilter, setShowAdvancedFilter] = useState(false);
+  const [showTracker, setShowTracker] = useState(false);
   const [remindingId, setRemindingId] = useState<string | null>(null);
   const [remindedIds, setRemindedIds] = useState<Record<string, boolean>>({});
 
@@ -113,9 +117,13 @@ function PeluangContent() {
   useEffect(() => {
     const qParam = searchParams.get('q');
     const catParam = searchParams.get('category');
+    const lvlParam = searchParams.get('level');
     const bmParam = searchParams.get('bookmarks');
     if (qParam !== null) setSearchQuery(qParam);
     setSelectedCategory(catParam || 'Semua');
+    if (lvlParam && ['ALL', 'SMA', 'SMK', 'KULIAH'].includes(lvlParam.toUpperCase())) {
+      setSelectedLevel(lvlParam.toUpperCase() as EducationLevel);
+    }
     setIsBookmarkOnly(bmParam === '1');
   }, [searchParams]);
 
@@ -240,6 +248,11 @@ function PeluangContent() {
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&location=${location}&dates=${dateFormatted}/${dateFormatted}`;
   };
 
+  const activeFilterCount =
+    (selectedLevel !== 'ALL' ? 1 : 0) +
+    (selectedMajorId !== 'ALL' ? 1 : 0) +
+    (isVerifiedOnly ? 1 : 0);
+
   return (
     <WorkspaceShell
       bookmarkCount={bookmarkedList.length}
@@ -249,17 +262,17 @@ function PeluangContent() {
       pageTitle={isBookmarkOnly ? 'Peluang Tersimpan' : 'Eksplorasi Peluang'}
       pageSubtitle={`${filteredOpportunities.length} program aktif tersedia`}
     >
-      <div className="space-y-5">
-        {/* Toolbar Filter Ringkas 3D */}
+      <div className="space-y-4">
+        {/* Toolbar Filter Minimalis */}
         <div className="p-3.5 rounded-xl card-3d border border-white/[0.08] space-y-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="relative flex-1 min-w-[220px]">
+            <div className="relative flex-1 min-w-[200px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari program, penyelenggara, atau kata kunci..."
+                placeholder="Cari program atau penyelenggara..."
                 className="w-full pl-9 pr-8 py-2 rounded-lg bg-[#0C0D12] border border-white/[0.08] surface-3d-recessed text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-amber-400/60"
               />
               {searchQuery && (
@@ -273,57 +286,27 @@ function PeluangContent() {
               )}
             </div>
 
-            <select
-              value={selectedLevel}
-              onChange={(e) => {
-                setSelectedLevel(e.target.value as EducationLevel);
-                setSelectedMajorId('ALL');
-              }}
-              className="py-2 px-3 rounded-lg bg-[#0C0D12] border border-white/[0.08] text-xs text-zinc-200 focus:outline-none focus:border-amber-400/60"
-            >
-              {EDUCATION_LEVEL_OPTIONS.map((lvl) => (
-                <option key={lvl.id} value={lvl.id}>
-                  {lvl.label}
-                </option>
-              ))}
-            </select>
-
-            {activeMajors.length > 0 && (
-              <select
-                value={selectedMajorId}
-                onChange={(e) => setSelectedMajorId(e.target.value)}
-                className="py-2 px-3 rounded-lg bg-[#0C0D12] border border-white/[0.08] text-xs text-zinc-200 focus:outline-none focus:border-amber-400/60 max-w-[200px]"
-              >
-                <option value="ALL">Semua Jurusan</option>
-                {activeMajors.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
-            )}
-
-            <select
-              value={selectedSort}
-              onChange={(e) => setSelectedSort(e.target.value as any)}
-              className="py-2 px-3 rounded-lg bg-[#0C0D12] border border-white/[0.08] text-xs text-zinc-200 focus:outline-none focus:border-amber-400/60"
-            >
-              <option value="deadline_asc">Tenggat Terdekat</option>
-              <option value="newest">Terbaru</option>
-              <option value="popular">Populer</option>
-            </select>
-
             <button
               type="button"
-              onClick={() => setIsVerifiedOnly((prev) => !prev)}
-              className={`py-2 px-3 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors ${
-                isVerifiedOnly
+              onClick={() => setShowAdvancedFilter((prev) => !prev)}
+              className={`py-2 px-3 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+                showAdvancedFilter || activeFilterCount > 0
                   ? 'bg-amber-400/15 border-amber-400/40 text-amber-300'
                   : 'bg-[#0C0D12] border-white/[0.08] text-zinc-300 hover:text-white'
               }`}
             >
-              <CheckCircle2 className={`w-3.5 h-3.5 ${isVerifiedOnly ? 'text-amber-400' : 'text-zinc-500'}`} />
-              <span>Sumber Resmi</span>
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Filter</span>
+              {activeFilterCount > 0 && (
+                <span className="font-mono-num px-1.5 py-0.2 rounded bg-amber-400 text-zinc-950 text-[10px] font-bold">
+                  {activeFilterCount}
+                </span>
+              )}
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform ${
+                  showAdvancedFilter ? 'rotate-180' : ''
+                }`}
+              />
             </button>
 
             {(selectedCategory !== 'Semua' ||
@@ -341,6 +324,67 @@ function PeluangContent() {
               </button>
             )}
           </div>
+
+          {showAdvancedFilter && (
+            <div className="pt-2 border-t border-white/[0.06] flex flex-wrap items-center gap-2.5">
+              <select
+                value={selectedLevel}
+                onChange={(e) => {
+                  setSelectedLevel(e.target.value as EducationLevel);
+                  setSelectedMajorId('ALL');
+                }}
+                className="py-2 px-3 rounded-lg bg-[#0C0D12] border border-white/[0.08] text-xs text-zinc-200 focus:outline-none focus:border-amber-400/60"
+              >
+                {EDUCATION_LEVEL_OPTIONS.map((lvl) => (
+                  <option key={lvl.id} value={lvl.id}>
+                    {lvl.label}
+                  </option>
+                ))}
+              </select>
+
+              {activeMajors.length > 0 && (
+                <select
+                  value={selectedMajorId}
+                  onChange={(e) => setSelectedMajorId(e.target.value)}
+                  className="py-2 px-3 rounded-lg bg-[#0C0D12] border border-white/[0.08] text-xs text-zinc-200 focus:outline-none focus:border-amber-400/60 max-w-[220px]"
+                >
+                  <option value="ALL">Semua Jurusan</option>
+                  {activeMajors.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              <select
+                value={selectedSort}
+                onChange={(e) => setSelectedSort(e.target.value as any)}
+                className="py-2 px-3 rounded-lg bg-[#0C0D12] border border-white/[0.08] text-xs text-zinc-200 focus:outline-none focus:border-amber-400/60"
+              >
+                <option value="deadline_asc">Tenggat Terdekat</option>
+                <option value="newest">Terbaru</option>
+                <option value="popular">Populer</option>
+              </select>
+
+              <button
+                type="button"
+                onClick={() => setIsVerifiedOnly((prev) => !prev)}
+                className={`py-2 px-3 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors ${
+                  isVerifiedOnly
+                    ? 'bg-amber-400/15 border-amber-400/40 text-amber-300'
+                    : 'bg-[#0C0D12] border-white/[0.08] text-zinc-300 hover:text-white'
+                }`}
+              >
+                <CheckCircle2
+                  className={`w-3.5 h-3.5 ${
+                    isVerifiedOnly ? 'text-amber-400' : 'text-zinc-500'
+                  }`}
+                />
+                <span>Sumber Resmi</span>
+              </button>
+            </div>
+          )}
 
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
             {OPPORTUNITY_CATEGORIES.map((cat) => {
@@ -590,65 +634,83 @@ function PeluangContent() {
                     </div>
                   )}
 
-                  {/* Tracker Status Lamaran (Interactive Pills) */}
-                  <div className="p-4 rounded-xl bg-[#161922] border border-white/[0.08] space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-semibold text-zinc-200 flex items-center gap-1.5">
+                  {/* Tracker Status Lamaran (Ringkas & Collapsible) */}
+                  <div className="rounded-xl bg-[#161922] border border-white/[0.08] overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setShowTracker((prev) => !prev)}
+                      className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-white/[0.02] transition-colors"
+                    >
+                      <span className="text-xs font-semibold text-zinc-200 flex items-center gap-2">
                         <ClipboardList className="w-4 h-4 text-amber-400" />
-                        Lacak Progres Pendaftaran
-                      </h4>
-                      {trackerSavedToast && (
-                        <span className="text-[11px] font-medium text-emerald-400">
-                          Tersimpan
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5">
-                      {TRACKER_STATUS_OPTIONS.map((opt) => {
-                        const active = trackerStatus === opt.value;
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => setTrackerStatus(opt.value)}
-                            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-colors flex items-center gap-1.5 ${
-                              active
-                                ? 'bg-amber-400/15 border-amber-400/40 text-amber-300'
-                                : 'bg-[#0C0D12] border-white/[0.07] text-zinc-400 hover:text-zinc-200'
-                            }`}
-                          >
-                            {opt.icon}
-                            <span>{opt.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="text"
-                        placeholder="Catatan pribadi (opsional)..."
-                        value={trackerNotes}
-                        onChange={(e) => setTrackerNotes(e.target.value)}
-                        className="flex-1 px-3 py-2 rounded-lg bg-[#0C0D12] border border-white/[0.08] text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
+                        <span>Catat Status Lamaran</span>
+                        {applications[selectedOpp.id] && (
+                          <span className="px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 text-[10px] font-medium uppercase">
+                            {applications[selectedOpp.id].status}
+                          </span>
+                        )}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-zinc-400 transition-transform ${
+                          showTracker ? 'rotate-180' : ''
+                        }`}
                       />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          handleUpdateApplication(
-                            selectedOpp.id,
-                            trackerStatus,
-                            trackerNotes
-                          );
-                          setTrackerSavedToast(true);
-                          setTimeout(() => setTrackerSavedToast(false), 2000);
-                        }}
-                        className="px-4 py-2 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-zinc-100 text-xs font-semibold transition-colors whitespace-nowrap"
-                      >
-                        Simpan Status
-                      </button>
-                    </div>
+                    </button>
+
+                    {showTracker && (
+                      <div className="px-4 pb-4 pt-2 border-t border-white/[0.06] space-y-3">
+                        {trackerSavedToast && (
+                          <span className="text-[11px] font-medium text-emerald-400 block">
+                            Status tersimpan!
+                          </span>
+                        )}
+                        <div className="flex flex-wrap gap-1.5">
+                          {TRACKER_STATUS_OPTIONS.map((opt) => {
+                            const active = trackerStatus === opt.value;
+                            return (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                onClick={() => setTrackerStatus(opt.value)}
+                                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-colors flex items-center gap-1.5 ${
+                                  active
+                                    ? 'bg-amber-400/15 border-amber-400/40 text-amber-300'
+                                    : 'bg-[#0C0D12] border-white/[0.07] text-zinc-400 hover:text-zinc-200'
+                                }`}
+                              >
+                                {opt.icon}
+                                <span>{opt.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            placeholder="Catatan pribadi (opsional)..."
+                            value={trackerNotes}
+                            onChange={(e) => setTrackerNotes(e.target.value)}
+                            className="flex-1 px-3 py-2 rounded-lg bg-[#0C0D12] border border-white/[0.08] text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              handleUpdateApplication(
+                                selectedOpp.id,
+                                trackerStatus,
+                                trackerNotes
+                              );
+                              setTrackerSavedToast(true);
+                              setTimeout(() => setTrackerSavedToast(false), 2000);
+                            }}
+                            className="px-4 py-2 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-zinc-100 text-xs font-semibold transition-colors whitespace-nowrap"
+                          >
+                            Simpan
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Aksi Footer Detail */}

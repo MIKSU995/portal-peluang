@@ -102,10 +102,10 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
 
   const mainLinks = [
     {
-      label: 'Semua Peluang',
+      label: 'Jelajahi Peluang',
       href: '/peluang',
       icon: Layers,
-      active: pathname === '/peluang' && !isBookmarkView && (!activeCategory || activeCategory === 'Semua'),
+      active: pathname === '/peluang' && !isBookmarkView,
     },
     {
       label: 'Tersimpan',
@@ -122,25 +122,17 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
       active: pathname === '/lamaran',
     },
     {
-      label: 'Pengingat Deadline',
+      label: 'Pengingat',
       href: '/pengingat',
       icon: Clock,
       active: pathname === '/pengingat',
     },
     {
-      label: 'Cari Tim Lomba',
+      label: 'Cari Tim',
       href: '/tim',
       icon: Users,
       active: pathname === '/tim',
     },
-    {
-      label: 'Profil Mahasiswa',
-      href: '/profil',
-      icon: UserIcon,
-      active: pathname === '/profil',
-    },
-
-    // <-- Tambahkan ini:
     ...(user?.role === 'ADMIN'
       ? [
           {
@@ -151,13 +143,6 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
           },
         ]
       : []),
-  ];
-
-  const categoryLinks = [
-    { id: 'Magang', label: 'Magang Kerja', href: '/peluang?category=Magang', icon: Briefcase },
-    { id: 'Beasiswa', label: 'Beasiswa', href: '/peluang?category=Beasiswa', icon: GraduationCap },
-    { id: 'Kompetisi', label: 'Kompetisi', href: '/peluang?category=Kompetisi', icon: Trophy },
-    { id: 'MBKM', label: 'Program MBKM', href: '/peluang?category=MBKM', icon: BookOpen },
   ];
 
   const sidebarContent = (
@@ -195,8 +180,8 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
 
         {/* Menu Utama */}
         <div className="space-y-1">
-          <p className="px-2.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">
-            Menu Utama
+          <p className="px-2.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-2">
+            Menu
           </p>
           {mainLinks.map((item) => {
             const Icon = item.icon;
@@ -205,7 +190,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                 key={item.label}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium transition-all ${
+                className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition-all ${
                   item.active
                     ? 'bg-amber-400/12 text-amber-300 border border-amber-400/30 pill-3d'
                     : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04] border border-transparent'
@@ -220,35 +205,6 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                     {item.count}
                   </span>
                 )}
-              </Link>
-            );
-          })}
-        </div>
-
-        {/* Kategori Cepat */}
-        <div className="space-y-1">
-          <p className="px-2.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">
-            Kategori
-          </p>
-          {categoryLinks.map((cat) => {
-            const Icon = cat.icon;
-            const active =
-              pathname === '/peluang' &&
-              !isBookmarkView &&
-              activeCategory?.toLowerCase() === cat.id.toLowerCase();
-            return (
-              <Link
-                key={cat.id}
-                href={cat.href}
-                onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${
-                  active
-                    ? 'bg-white/[0.07] text-zinc-100'
-                    : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04]'
-                }`}
-              >
-                <Icon className={`w-4 h-4 ${active ? 'text-amber-400' : 'text-zinc-500'}`} />
-                <span>{cat.label}</span>
               </Link>
             );
           })}

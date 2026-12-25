@@ -12,6 +12,7 @@ import {
   MapPin,
   ClipboardList,
   Users,
+  Clock,
   X,
 } from 'lucide-react';
 import { AuthModal } from '@/components/AuthModal';
@@ -82,7 +83,7 @@ export default function LandingPage() {
     );
   }, [opportunities]);
 
-  const upcomingDeadlines = sortedOpportunities.slice(0, 4);
+  const upcomingDeadlines = sortedOpportunities.slice(0, 3);
 
   const directoryPreview = useMemo(() => {
     const base =
@@ -91,7 +92,7 @@ export default function LandingPage() {
         : sortedOpportunities.filter(
             (o) => o.category.toLowerCase() === activeCategory.toLowerCase()
           );
-    return base.slice(0, 5);
+    return base.slice(0, 4);
   }, [sortedOpportunities, activeCategory]);
 
   const handleHeroSearch = (e: React.FormEvent) => {
@@ -164,18 +165,23 @@ export default function LandingPage() {
                 </div>
               </form>
 
-              <div className="flex flex-wrap items-center gap-4 pt-1 text-xs">
-                <Link
-                  href="/peluang"
-                  className="text-zinc-200 hover:text-amber-400 font-medium inline-flex items-center gap-1 transition-colors"
-                >
-                  <span>Buka Workspace Peluang</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-                <span className="text-zinc-700">|</span>
-                <span className="text-zinc-500">
-                  Magang • Beasiswa • Kompetisi • MBKM
-                </span>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <span className="text-[11px] text-zinc-500 mr-1">Mulai cepat:</span>
+                {[
+                  { label: 'Magang', href: '/peluang?category=Magang' },
+                  { label: 'Beasiswa', href: '/peluang?category=Beasiswa' },
+                  { label: 'Kompetisi', href: '/peluang?category=Kompetisi' },
+                  { label: 'MBKM', href: '/peluang?category=MBKM' },
+                  { label: 'SMA / SMK', href: '/peluang?level=SMA' },
+                ].map((q) => (
+                  <Link
+                    key={q.label}
+                    href={q.href}
+                    className="px-2.5 py-1 rounded-lg bg-[#161922] hover:bg-[#1D212D] border border-white/[0.08] text-[11px] font-medium text-zinc-300 hover:text-amber-300 transition-colors pill-3d"
+                  >
+                    {q.label}
+                  </Link>
+                ))}
               </div>
             </div>
 
@@ -287,28 +293,23 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl card-3d border border-white/[0.09] divide-y divide-white/[0.06] overflow-hidden">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {directoryPreview.map((item) => (
               <div
                 key={item.id}
                 onClick={() => setSelectedOpportunity(item)}
-                className="p-5 hover:bg-white/[0.025] transition-colors cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-4 group"
+                className="p-5 rounded-2xl card-3d border border-white/[0.09] hover:border-amber-400/35 transition-all cursor-pointer flex flex-col justify-between gap-4 group"
               >
-                <div className="space-y-1.5 min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2.5 text-[11px]">
-                    <span className="font-mono-num uppercase tracking-wider text-amber-400 font-semibold">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="font-mono-num uppercase tracking-wider px-2 py-0.5 rounded bg-amber-400/10 text-amber-300 border border-amber-400/20 font-semibold">
                       {item.category}
                     </span>
-                    <span className="text-zinc-700">•</span>
-                    <span className="text-zinc-400 font-medium">{item.organizer}</span>
                     {item.isVerified && (
-                      <>
-                        <span className="text-zinc-700">•</span>
-                        <span className="inline-flex items-center gap-1 text-emerald-400">
-                          <CheckCircle2 className="w-3 h-3" />
-                          Resmi
-                        </span>
-                      </>
+                      <span className="inline-flex items-center gap-1 text-emerald-400 font-medium">
+                        <CheckCircle2 className="w-3 h-3" />
+                        Resmi
+                      </span>
                     )}
                   </div>
 
@@ -316,28 +317,17 @@ export default function LandingPage() {
                     {item.title}
                   </h3>
 
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-500">
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5" />
-                      {item.location}
-                    </span>
-                    {item.stipend && <span>{item.stipend}</span>}
-                  </div>
+                  <p className="text-xs text-zinc-400">{item.organizer}</p>
                 </div>
 
-                <div className="flex items-center justify-between md:justify-end gap-4 flex-shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-white/[0.05]">
-                  <div className="text-left md:text-right">
-                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">
-                      Batas Daftar
-                    </span>
-                    <span className="font-mono-num text-xs text-zinc-200 font-medium inline-flex items-center gap-1">
-                      <Calendar className="w-3 h-3 text-zinc-500" />
-                      {formatDateId(item.deadline)}
-                    </span>
-                  </div>
+                <div className="flex items-center justify-between gap-3 pt-3 border-t border-white/[0.06]">
+                  <span className="font-mono-num text-xs text-zinc-300 inline-flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-amber-400" />
+                    {formatDateId(item.deadline)}
+                  </span>
 
-                  <span className="px-3 py-1.5 rounded-lg bg-[#161922] group-hover:bg-amber-400 text-zinc-200 group-hover:text-zinc-950 border border-white/[0.08] group-hover:border-amber-400 text-xs font-semibold transition-colors inline-flex items-center gap-1">
-                    <span>Detail</span>
+                  <span className="text-xs font-semibold text-amber-400 group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1">
+                    <span>Lihat Detail</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
@@ -345,27 +335,27 @@ export default function LandingPage() {
             ))}
           </div>
 
-          <div className="flex justify-end">
+          <div className="flex justify-center pt-1">
             <Link
               href={
                 activeCategory === 'Semua'
                   ? '/peluang'
                   : `/peluang?category=${encodeURIComponent(activeCategory)}`
               }
-              className="text-xs font-semibold text-amber-400 hover:text-amber-300 inline-flex items-center gap-1.5"
+              className="px-5 py-2.5 rounded-xl bg-[#161922] hover:bg-[#1D212D] border border-white/[0.1] text-xs font-semibold text-zinc-100 hover:text-amber-300 inline-flex items-center gap-2 pill-3d"
             >
-              <span>Masuk ke Workspace untuk Filter Jurusan &amp; Split-View ({opportunities.length} program)</span>
+              <span>Jelajahi Semua Peluang ({opportunities.length} program)</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>
 
-        {/* ─── Fitur Workspace Mahasiswa (Kartu 3D Interaktif) ─── */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+        {/* ─── Fitur Workspace Mahasiswa (Kartu 3D Ringkas 3 Kolom) ─── */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
           <Tilt3D maxTilt={3.5}>
             <Link
               href="/lamaran"
-              className="p-5 rounded-2xl card-3d border border-white/[0.09] hover:border-amber-400/40 flex items-center justify-between gap-4 transition-colors group block"
+              className="p-5 rounded-2xl card-3d border border-white/[0.09] hover:border-amber-400/40 flex items-center justify-between gap-4 transition-colors group block h-full"
             >
               <div className="flex items-start gap-3.5">
                 <div className="w-9 h-9 rounded-lg bg-[#161922] border border-white/[0.08] pill-3d flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -376,7 +366,29 @@ export default function LandingPage() {
                     Lamaran Saya <span className="font-mono-num text-zinc-400">({Object.keys(applications).length})</span>
                   </h3>
                   <p className="text-xs text-zinc-400 mt-1">
-                    Kelola status pendaftaran dan catatan pribadi secara terpisah per akun.
+                    Pantau progres pendaftaranmu di satu tempat.
+                  </p>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-zinc-500 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all flex-shrink-0" />
+            </Link>
+          </Tilt3D>
+
+          <Tilt3D maxTilt={3.5}>
+            <Link
+              href="/pengingat"
+              className="p-5 rounded-2xl card-3d border border-white/[0.09] hover:border-amber-400/40 flex items-center justify-between gap-4 transition-colors group block h-full"
+            >
+              <div className="flex items-start gap-3.5">
+                <div className="w-9 h-9 rounded-lg bg-[#161922] border border-white/[0.08] pill-3d flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Clock className="w-4 h-4 text-amber-400" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-zinc-100 group-hover:text-amber-300 transition-colors">
+                    Pengingat Deadline
+                  </h3>
+                  <p className="text-xs text-zinc-400 mt-1">
+                    Atur pengingat tugas kuliah &amp; tenggat peluang.
                   </p>
                 </div>
               </div>
@@ -387,7 +399,7 @@ export default function LandingPage() {
           <Tilt3D maxTilt={3.5}>
             <Link
               href="/tim"
-              className="p-5 rounded-2xl card-3d border border-white/[0.09] hover:border-amber-400/40 flex items-center justify-between gap-4 transition-colors group block"
+              className="p-5 rounded-2xl card-3d border border-white/[0.09] hover:border-amber-400/40 flex items-center justify-between gap-4 transition-colors group block h-full"
             >
               <div className="flex items-start gap-3.5">
                 <div className="w-9 h-9 rounded-lg bg-[#161922] border border-white/[0.08] pill-3d flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -395,7 +407,7 @@ export default function LandingPage() {
                 </div>
                 <div>
                   <h3 className="text-sm font-semibold text-zinc-100 group-hover:text-amber-300 transition-colors">
-                    Papan Cari Tim Lomba
+                    Cari Tim Lomba
                   </h3>
                   <p className="text-xs text-zinc-400 mt-1">
                     Temukan rekan satu tim lintas jurusan untuk PKM, GEMASTIK, dan proyek lainnya.
