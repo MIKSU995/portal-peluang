@@ -265,9 +265,9 @@ function PeluangContent() {
     >
       <div className="space-y-4">
         {/* Toolbar Filter Minimalis */}
-        <div className="p-3.5 rounded-xl card-3d border border-white/[0.08] space-y-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="relative flex-1 min-w-[200px]">
+        <div className="p-3 sm:p-3.5 rounded-xl card-3d border border-white/[0.08] space-y-3">
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1 min-w-0">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
               <input
                 type="text"
@@ -290,14 +290,14 @@ function PeluangContent() {
             <button
               type="button"
               onClick={() => setShowAdvancedFilter((prev) => !prev)}
-              className={`py-2 px-3 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+              className={`py-2 px-3 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors flex-shrink-0 ${
                 showAdvancedFilter || activeFilterCount > 0
                   ? 'bg-amber-400/15 border-amber-400/40 text-amber-300'
                   : 'bg-[#0C0D12] border-white/[0.08] text-zinc-300 hover:text-white'
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>Filter</span>
+              <span className="hidden sm:inline">Filter</span>
               {activeFilterCount > 0 && (
                 <span className="font-mono-num px-1.5 py-0.2 rounded bg-amber-400 text-zinc-950 text-[10px] font-bold">
                   {activeFilterCount}

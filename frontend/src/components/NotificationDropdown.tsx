@@ -125,7 +125,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 card-3d rounded-xl shadow-2xl border border-white/[0.1] z-50 overflow-hidden animate-fade-in-up">
+        <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 card-3d rounded-xl shadow-2xl border border-white/[0.1] z-50 overflow-hidden animate-fade-in-up">
           {/* Header Popover */}
           <div className="p-3.5 border-b border-white/[0.07] bg-[#161922]/60">
             <div className="flex items-center justify-between mb-3">
