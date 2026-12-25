@@ -117,15 +117,15 @@ export default function LandingPage() {
               <div className="flex items-center gap-2 text-xs font-mono-num text-zinc-400">
                 <span className="text-amber-400 font-semibold">2027</span>
                 <span>/</span>
-                <span>{opportunities.length} PROGRAM TERVERIFIKASI</span>
+                <span>{opportunities.length} PROGRAM TERVERIFIKASI • DIPERBARUI HARIAN</span>
               </div>
 
               <h1 className="text-3xl sm:text-5xl font-bold text-zinc-100 leading-[1.14] tracking-tight">
-                Direktori Peluang Karir &amp; Prestasi Mahasiswa Indonesia.
+                Direktori Peluang Karir &amp; Prestasi Pelajar &amp; Mahasiswa.
               </h1>
 
               <p className="text-sm sm:text-base text-zinc-400 max-w-xl leading-relaxed">
-                Ruang informasi terstruktur untuk menelusuri magang industri, beasiswa, kompetisi nasional, dan program MBKM langsung dari portal resmi penyelenggara.
+                Temukan magang, beasiswa, kompetisi, dan MBKM dari sumber resmi yang sudah disaring anti-tautan mencurigakan. Lengkap dengan syarat dan link pendaftaran official.
               </p>
 
               {/* Search Bar 3D Tactile + Shortcut / */}
@@ -246,6 +246,32 @@ export default function LandingPage() {
               </Tilt3D>
             </div>
 
+          </div>
+        </div>
+      </section>
+
+      {/* ─── Panduan Singkat Pengguna Baru ─── */}
+      <section className="border-b border-white/[0.06] bg-[#0E1017]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-zinc-400">
+            <div className="flex items-center gap-2.5">
+              <span className="w-5 h-5 rounded-full bg-amber-400/15 text-amber-400 font-mono-num font-bold text-[11px] flex items-center justify-center flex-shrink-0">
+                1
+              </span>
+              <span>Pilih peluang resmi yang sudah lolos filter anti-fishy.</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className="w-5 h-5 rounded-full bg-amber-400/15 text-amber-400 font-mono-num font-bold text-[11px] flex items-center justify-center flex-shrink-0">
+                2
+              </span>
+              <span>Cek syarat &amp; daftar langsung lewat domain resmi penyelenggara.</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className="w-5 h-5 rounded-full bg-amber-400/15 text-amber-400 font-mono-num font-bold text-[11px] flex items-center justify-center flex-shrink-0">
+                3
+              </span>
+              <span>Simpan progres lamaran &amp; pasang pengingat deadline otomatis.</span>
+            </div>
           </div>
         </div>
       </section>

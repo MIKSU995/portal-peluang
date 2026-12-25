@@ -320,7 +320,7 @@ export const OpportunityModal: React.FC<OpportunityModalProps> = ({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 btn-3d"
             >
-              <span>Kunjungi Portal Resmi</span>
+              <span>Daftar di Situs Resmi</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>

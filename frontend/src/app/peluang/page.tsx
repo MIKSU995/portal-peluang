@@ -41,6 +41,7 @@ import {
   OPPORTUNITY_CATEGORIES,
   OpportunityItem,
   getEducationLevelLabel,
+  getOfficialDomainLabel,
   getOpportunityApplyUrl,
   getTrustStatusMeta,
 } from '@/lib/opportunities';
@@ -260,7 +261,7 @@ function PeluangContent() {
       activeCategory={selectedCategory}
       isBookmarkView={isBookmarkOnly}
       pageTitle={isBookmarkOnly ? 'Peluang Tersimpan' : 'Eksplorasi Peluang'}
-      pageSubtitle={`${filteredOpportunities.length} program aktif tersedia`}
+      pageSubtitle={`${filteredOpportunities.length} program terverifikasi • Pilih salah satu untuk melihat syarat & link resmi`}
     >
       <div className="space-y-4">
         {/* Toolbar Filter Minimalis */}
@@ -763,15 +764,20 @@ function PeluangContent() {
                       )}
                     </div>
 
-                    <a
-                      href={getOpportunityApplyUrl(selectedOpp)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-5 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-semibold text-xs inline-flex items-center gap-2 btn-3d"
-                    >
-                      <span>Kunjungi Portal Resmi</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
+                    <div className="flex flex-col items-end gap-1">
+                      <a
+                        href={getOpportunityApplyUrl(selectedOpp)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-5 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-semibold text-xs inline-flex items-center gap-2 btn-3d"
+                      >
+                        <span>Daftar di Situs Resmi</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                      <span className="text-[10px] font-mono-num text-zinc-500">
+                        Domain: {getOfficialDomainLabel(getOpportunityApplyUrl(selectedOpp))}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
