@@ -23,9 +23,12 @@ import { useAuth } from '@/context/AuthContext';
 import { usePortalData } from '@/lib/usePortalData';
 import {
   API_BASE_URL,
+  MajorItem,
   OpportunityItem,
+  getEducationLevelLabel,
   mapBackendOpportunity,
 } from '@/lib/opportunities';
+import type { EducationLevel } from '@/types';
 
 function compressImageToDataUrl(file: File, maxSize = 256): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -68,8 +71,10 @@ export default function ProfilPage() {
   const { majors, bookmarkedList, applications, opportunities } = usePortalData();
 
   const [name, setName] = useState('');
+  const [educationLevel, setEducationLevel] = useState<EducationLevel>('KULIAH');
   const [university, setUniversity] = useState('');
   const [majorId, setMajorId] = useState('');
+  const [levelMajors, setLevelMajors] = useState<MajorItem[]>([]);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -82,6 +87,9 @@ export default function ProfilPage() {
   useEffect(() => {
     if (user) {
       setName(user.name || '');
+      setEducationLevel(
+        user.educationLevel && user.educationLevel !== 'ALL' ? user.educationLevel : 'KULIAH'
+      );
       setUniversity(user.university || '');
       setMajorId(user.majorId || '');
       setAvatarUrl(user.avatarUrl || null);
@@ -89,10 +97,33 @@ export default function ProfilPage() {
   }, [user]);
 
   useEffect(() => {
+    let active = true;
+    fetch(
+      `${API_BASE_URL}/api/v1/opportunities/majors?level=${encodeURIComponent(educationLevel)}`,
+      { headers: { Accept: 'application/json' } }
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (active && Array.isArray(json?.data)) {
+          setLevelMajors(json.data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [educationLevel]);
+
+  const activeMajors = levelMajors.length > 0 ? levelMajors : majors;
+
+  useEffect(() => {
     let isMounted = true;
     async function loadRecommended() {
       try {
-        const query = majorId ? `?majorId=${encodeURIComponent(majorId)}` : '';
+        const params = new URLSearchParams();
+        if (majorId) params.set('majorId', majorId);
+        if (educationLevel) params.set('level', educationLevel);
+        const query = params.toString() ? `?${params.toString()}` : '';
         const res = await fetch(`${API_BASE_URL}/api/v1/opportunities/recommended${query}`);
         if (res.ok) {
           const json = await res.json();
@@ -110,7 +141,7 @@ export default function ProfilPage() {
     return () => {
       isMounted = false;
     };
-  }, [majorId, opportunities]);
+  }, [majorId, educationLevel, opportunities]);
 
   const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -157,6 +188,7 @@ export default function ProfilPage() {
         },
         body: JSON.stringify({
           name: name.trim(),
+          educationLevel,
           university: university.trim(),
           majorId: majorId || null,
           avatarUrl,
@@ -187,7 +219,9 @@ export default function ProfilPage() {
   };
 
   const selectedMajorName =
-    majors.find((m) => m.id === majorId)?.name || 'Semua Jurusan / Belum Dipilih';
+    activeMajors.find((m) => m.id === majorId)?.name ||
+    user?.major?.name ||
+    'Semua Jurusan / Belum Dipilih';
 
   return (
     <WorkspaceShell
@@ -355,19 +389,47 @@ export default function ProfilPage() {
                       </div>
                     </div>
 
-                    {/* Baris 3: Universitas */}
+                    {/* Baris 3: Jenjang Pendidikan */}
+                    <div className="px-4 py-3.5 flex items-center gap-3.5">
+                      <GraduationCap className="w-4 h-4 text-zinc-500 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">
+                          Jenjang Pendidikan
+                        </span>
+                        {isEditing ? (
+                          <select
+                            value={educationLevel}
+                            onChange={(e) => {
+                              setEducationLevel(e.target.value as EducationLevel);
+                              setMajorId('');
+                            }}
+                            className="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-[#161922] border border-white/[0.1] text-xs sm:text-sm text-zinc-100 focus:outline-none focus:border-amber-400"
+                          >
+                            <option value="SMA">SMA / MA</option>
+                            <option value="SMK">SMK</option>
+                            <option value="KULIAH">Kuliah / Mahasiswa</option>
+                          </select>
+                        ) : (
+                          <p className="text-xs sm:text-sm font-medium text-zinc-100 mt-0.5 truncate">
+                            {getEducationLevelLabel(educationLevel)}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Baris 4: Sekolah / Universitas */}
                     <div className="px-4 py-3.5 flex items-center gap-3.5">
                       <Building2 className="w-4 h-4 text-zinc-500 flex-shrink-0" />
                       <div className="flex-1 min-w-0">
                         <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">
-                          Universitas / Perguruan Tinggi
+                          Sekolah / Universitas
                         </span>
                         {isEditing ? (
                           <input
                             type="text"
                             value={university}
                             onChange={(e) => setUniversity(e.target.value)}
-                            placeholder="Contoh: Universitas Esa Unggul"
+                            placeholder="Contoh: Universitas Esa Unggul / SMAN 1 Jakarta"
                             className="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-[#161922] border border-white/[0.1] text-xs sm:text-sm text-zinc-100 focus:outline-none focus:border-amber-400"
                           />
                         ) : (
@@ -378,7 +440,7 @@ export default function ProfilPage() {
                       </div>
                     </div>
 
-                    {/* Baris 4: Jurusan */}
+                    {/* Baris 5: Jurusan */}
                     <div className="px-4 py-3.5 flex items-center gap-3.5">
                       <GraduationCap className="w-4 h-4 text-zinc-500 flex-shrink-0" />
                       <div className="flex-1 min-w-0">
@@ -392,7 +454,7 @@ export default function ProfilPage() {
                             className="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-[#161922] border border-white/[0.1] text-xs sm:text-sm text-zinc-100 focus:outline-none focus:border-amber-400"
                           >
                             <option value="">Semua Jurusan / Belum Dipilih</option>
-                            {majors.map((m) => (
+                            {activeMajors.map((m) => (
                               <option key={m.id} value={m.id}>
                                 {m.name}
                               </option>

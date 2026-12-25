@@ -22,6 +22,7 @@ export function AuthModal({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const [educationLevel, setEducationLevel] = useState<'SMA' | 'SMK' | 'KULIAH'>('KULIAH');
   const [university, setUniversity] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -40,7 +41,7 @@ export function AuthModal({
       const bodyData =
         mode === 'login'
           ? { email, password }
-          : { email, password, name, university };
+          : { email, password, name, educationLevel, university };
 
       const res = await fetch(`${API_URL}${endpoint}`, {
         method: 'POST',
@@ -131,7 +132,24 @@ export function AuthModal({
 
               <div>
                 <label className="block text-xs font-semibold text-blue-100/90 mb-1">
-                  Universitas / Perguruan Tinggi
+                  Jenjang Pendidikan
+                </label>
+                <select
+                  value={educationLevel}
+                  onChange={(e) =>
+                    setEducationLevel(e.target.value as 'SMA' | 'SMK' | 'KULIAH')
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-blue-900/60 bg-[#0C1329] text-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/30 focus:border-amber-400/70 transition-all"
+                >
+                  <option value="SMA">SMA / MA</option>
+                  <option value="SMK">SMK</option>
+                  <option value="KULIAH">Kuliah / Mahasiswa</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-blue-100/90 mb-1">
+                  Sekolah / Universitas
                 </label>
                 <div className="relative">
                   <Building2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-300/60" />

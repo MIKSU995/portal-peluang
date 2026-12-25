@@ -1,7 +1,10 @@
+import type { EducationLevel, TrustStatus } from '@/types';
+
 export interface MajorItem {
   id: string;
   name: string;
   category: string;
+  educationLevel?: EducationLevel;
 }
 
 export interface OpportunityItem {
@@ -20,12 +23,19 @@ export interface OpportunityItem {
   majors?: MajorItem[];
   verified: boolean;
   isVerified: boolean;
+  trustStatus?: TrustStatus;
+  trustReason?: string | null;
+  targetEducation?: EducationLevel;
+  officialApplyUrl?: string | null;
+  sourceUrl?: string;
   isBookmarked?: boolean;
   link: string;
   registrationUrl: string;
 }
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+export const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
+).replace(/\/+$/, '');
 
 export const OPPORTUNITY_CATEGORIES = [
   { id: 'Semua', label: 'Semua Peluang' },
@@ -34,6 +44,58 @@ export const OPPORTUNITY_CATEGORIES = [
   { id: 'Kompetisi', label: 'Kompetisi / Lomba' },
   { id: 'MBKM', label: 'MBKM Kemdikbud' },
 ];
+
+export const EDUCATION_LEVEL_OPTIONS: { id: EducationLevel; label: string }[] = [
+  { id: 'ALL', label: 'Semua Jenjang' },
+  { id: 'SMA', label: 'SMA / MA' },
+  { id: 'SMK', label: 'SMK' },
+  { id: 'KULIAH', label: 'Kuliah' },
+];
+
+export function getEducationLevelLabel(level?: EducationLevel): string {
+  switch (level) {
+    case 'SMA':
+      return 'SMA / MA';
+    case 'SMK':
+      return 'SMK';
+    case 'KULIAH':
+      return 'Kuliah';
+    default:
+      return 'Semua Jenjang';
+  }
+}
+
+export function getTrustStatusMeta(status?: TrustStatus, isVerified?: boolean) {
+  const effective: TrustStatus = status || (isVerified ? 'VERIFIED' : 'PENDING_REVIEW');
+  if (effective === 'VERIFIED') {
+    return {
+      status: effective,
+      label: 'Terverifikasi',
+      badgeClass: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25',
+      isVerified: true,
+    };
+  }
+  if (effective === 'FLAGGED_FISHY') {
+    return {
+      status: effective,
+      label: 'Ditandai Mencurigakan',
+      badgeClass: 'bg-rose-500/10 text-rose-400 border-rose-500/25',
+      isVerified: false,
+    };
+  }
+  return {
+    status: effective,
+    label: 'Menunggu Tinjauan',
+    badgeClass: 'bg-amber-400/10 text-amber-300 border-amber-400/25',
+    isVerified: false,
+  };
+}
+
+export function getOpportunityApplyUrl(
+  opp: Pick<OpportunityItem, 'officialApplyUrl' | 'registrationUrl' | 'sourceUrl' | 'link'>
+): string {
+  return opp.officialApplyUrl || opp.registrationUrl || opp.sourceUrl || opp.link || '#';
+}
 
 export const SAMPLE_OPPORTUNITIES: OpportunityItem[] = [
   {
@@ -279,9 +341,14 @@ export function mapBackendOpportunity(item: any): OpportunityItem {
     majors: Array.isArray(item.majors)
       ? item.majors.map((m: any) => m.major).filter(Boolean)
       : [],
-    verified: item.isVerified ?? true,
-    isVerified: item.isVerified ?? true,
-    link: item.sourceUrl || '#',
-    registrationUrl: item.sourceUrl || '#',
+    verified: item.trustStatus ? item.trustStatus === 'VERIFIED' : (item.isVerified ?? true),
+    isVerified: item.trustStatus ? item.trustStatus === 'VERIFIED' : (item.isVerified ?? true),
+    trustStatus: item.trustStatus || (item.isVerified ? 'VERIFIED' : 'PENDING_REVIEW'),
+    trustReason: item.trustReason ?? null,
+    targetEducation: item.targetEducation || 'KULIAH',
+    officialApplyUrl: item.officialApplyUrl ?? null,
+    sourceUrl: item.sourceUrl || item.officialApplyUrl || '#',
+    link: item.officialApplyUrl || item.sourceUrl || '#',
+    registrationUrl: item.officialApplyUrl || item.sourceUrl || '#',
   };
 }

@@ -20,6 +20,7 @@ import {
   ClipboardList,
   Users,
   MessageCircle,
+  BellPlus,
 } from 'lucide-react';
 import { WorkspaceShell } from '@/components/WorkspaceShell';
 import { AuthModal } from '@/components/AuthModal';
@@ -29,10 +30,14 @@ import {
 } from '@/components/ApplicationTrackerPanel';
 import { useAuth } from '@/context/AuthContext';
 import { usePortalData } from '@/lib/usePortalData';
+import { triggerNotificationsRefresh } from '@/lib/notifications';
 import {
   API_BASE_URL,
   OpportunityItem,
   SAMPLE_OPPORTUNITIES,
+  getEducationLevelLabel,
+  getOpportunityApplyUrl,
+  getTrustStatusMeta,
   mapBackendOpportunity,
 } from '@/lib/opportunities';
 
@@ -50,7 +55,7 @@ export default function OpportunityDetailPage() {
   const params = useParams();
   const router = useRouter();
   const slug = typeof params?.slug === 'string' ? params.slug : '';
-  const { isAuthModalOpen, closeAuthModal } = useAuth();
+  const { user, token, isAuthModalOpen, openAuthModal, closeAuthModal } = useAuth();
   const {
     opportunities,
     bookmarkedList,
@@ -69,6 +74,8 @@ export default function OpportunityDetailPage() {
   const [trackerStatus, setTrackerStatus] = useState<TrackerStatus>('saved');
   const [trackerNotes, setTrackerNotes] = useState('');
   const [trackerSavedToast, setTrackerSavedToast] = useState(false);
+  const [reminding, setReminding] = useState(false);
+  const [reminded, setReminded] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
@@ -217,12 +224,20 @@ export default function OpportunityDetailPage() {
                   <span className="font-mono-num uppercase tracking-wider px-2.5 py-0.5 rounded bg-amber-400/10 text-amber-300 border border-amber-400/25 font-semibold">
                     {opp.category}
                   </span>
-                  {opp.isVerified && (
-                    <span className="inline-flex items-center gap-1 text-emerald-400 font-medium">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      Sumber Resmi Terverifikasi
-                    </span>
-                  )}
+                  <span className="px-2.5 py-0.5 rounded bg-white/[0.06] text-zinc-300 border border-white/[0.08] font-medium">
+                    {getEducationLevelLabel(opp.targetEducation)}
+                  </span>
+                  {(() => {
+                    const trust = getTrustStatusMeta(opp.trustStatus, opp.isVerified);
+                    return (
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded border font-medium ${trust.badgeClass}`}
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        {trust.label}
+                      </span>
+                    );
+                  })()}
                 </div>
 
                 <button
@@ -380,7 +395,61 @@ export default function OpportunityDetailPage() {
 
               {/* Aksi Bawah */}
               <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={reminding}
+                    onClick={async () => {
+                      if (!token || !user) {
+                        openAuthModal();
+                        return;
+                      }
+                      setReminding(true);
+                      try {
+                        const parsed = new Date(opp.deadline);
+                        const dueAt = Number.isNaN(parsed.getTime())
+                          ? new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString()
+                          : parsed.toISOString();
+                        const res = await fetch(`${API_BASE_URL}/api/v1/reminders`, {
+                          method: 'POST',
+                          headers: {
+                            'Content-Type': 'application/json',
+                            Authorization: `Bearer ${token}`,
+                          },
+                          body: JSON.stringify({
+                            title: opp.title,
+                            type: 'OPPORTUNITY',
+                            opportunityId: opp.id,
+                            dueAt,
+                            remindBeforeHours: 24,
+                          }),
+                        });
+                        if (res.ok) {
+                          setReminded(true);
+                          triggerNotificationsRefresh();
+                        }
+                      } catch {
+                        // Ignore network error
+                      } finally {
+                        setReminding(false);
+                      }
+                    }}
+                    className={`px-3.5 py-2 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+                      reminded
+                        ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                        : 'bg-[#161922] hover:bg-[#1D212D] border-white/[0.08] text-zinc-200'
+                    }`}
+                  >
+                    <BellPlus className="w-3.5 h-3.5 text-amber-400" />
+                    <span>
+                      {reminded
+                        ? 'Pengingat Aktif'
+                        : reminding
+                        ? 'Menyimpan...'
+                        : 'Ingatkan Deadline'}
+                    </span>
+                  </button>
+
                   <a
                     href={generateGoogleCalendarUrl(opp)}
                     target="_blank"
@@ -407,7 +476,7 @@ export default function OpportunityDetailPage() {
                 </div>
 
                 <a
-                  href={opp.registrationUrl || opp.link}
+                  href={getOpportunityApplyUrl(opp)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-5 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-semibold text-xs inline-flex items-center gap-2 btn-3d"

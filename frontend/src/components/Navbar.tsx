@@ -14,9 +14,16 @@ import {
   Users,
   ArrowUpRight,
   ShieldCheck,
+  Clock,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
+import {
+  fetchUserNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+  NOTIFICATIONS_REFRESH_EVENT,
+} from '@/lib/notifications';
 import { AppNotification } from '@/types';
 
 export interface NavbarProps {
@@ -59,11 +66,34 @@ const DEFAULT_NOTIFICATIONS: AppNotification[] = [
 export function Navbar({ onSelectOpportunity }: NavbarProps = {}) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout, openAuthModal } = useAuth();
+  const { user, token, logout, openAuthModal } = useAuth();
   const [localBookmarkCount, setLocalBookmarkCount] = useState(0);
   const [notifications, setNotifications] = useState<AppNotification[]>(DEFAULT_NOTIFICATIONS);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!token) {
+      setNotifications(DEFAULT_NOTIFICATIONS);
+      return;
+    }
+
+    let active = true;
+    const loadNotifications = () => {
+      fetchUserNotifications(token)
+        .then((items) => {
+          if (active) setNotifications(items);
+        })
+        .catch(() => {});
+    };
+
+    loadNotifications();
+    window.addEventListener(NOTIFICATIONS_REFRESH_EVENT, loadNotifications);
+    return () => {
+      active = false;
+      window.removeEventListener(NOTIFICATIONS_REFRESH_EVENT, loadNotifications);
+    };
+  }, [token]);
 
   useEffect(() => {
     const updateCount = () => {
@@ -94,12 +124,13 @@ export function Navbar({ onSelectOpportunity }: NavbarProps = {}) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Pada halaman Workspace (/peluang, /lamaran, /tim, /profil), navigasi ditangani oleh Sidebar kiri
+  // Pada halaman Workspace (/peluang, /lamaran, /tim, /profil, /pengingat), navigasi ditangani oleh Sidebar kiri
   const isWorkspaceRoute =
     pathname.startsWith('/peluang') ||
     pathname.startsWith('/lamaran') ||
     pathname.startsWith('/tim') ||
-    pathname.startsWith('/profil');
+    pathname.startsWith('/profil') ||
+    pathname.startsWith('/pengingat');
 
   if (isWorkspaceRoute) {
     return null;
@@ -143,18 +174,29 @@ export function Navbar({ onSelectOpportunity }: NavbarProps = {}) {
         <div className="flex items-center gap-2.5 flex-shrink-0">
           <NotificationDropdown
             notifications={notifications}
-            onMarkAsRead={(id) =>
+            onMarkAsRead={(id) => {
               setNotifications((prev) =>
                 prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
-              )
-            }
-            onMarkAllAsRead={() =>
-              setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })))
-            }
+              );
+              if (token) {
+                markNotificationRead(id, token).catch(() => {});
+              }
+            }}
+            onMarkAllAsRead={() => {
+              setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+              if (token) {
+                markAllNotificationsRead(token).catch(() => {});
+              }
+            }}
             onClearNotifications={() => setNotifications([])}
-            onSelectNotification={(oppId) => {
-              if (onSelectOpportunity && oppId) onSelectOpportunity(oppId);
-              else router.push('/peluang');
+            onSelectNotification={(target) => {
+              if (target?.startsWith('/')) {
+                router.push(target);
+              } else if (onSelectOpportunity && target) {
+                onSelectOpportunity(target);
+              } else {
+                router.push('/peluang');
+              }
             }}
           />
 
@@ -227,6 +269,14 @@ export function Navbar({ onSelectOpportunity }: NavbarProps = {}) {
                     >
                       <Users className="w-3.5 h-3.5 text-zinc-400" />
                       <span>Cari Tim Lomba</span>
+                    </Link>
+                    <Link
+                      href="/pengingat"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-zinc-300 hover:bg-white/[0.05] hover:text-white"
+                    >
+                      <Clock className="w-3.5 h-3.5 text-amber-400" />
+                      <span>Pengingat Deadline</span>
                     </Link>
                     <Link
                       href="/profil"

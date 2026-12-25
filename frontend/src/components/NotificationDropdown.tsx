@@ -81,6 +81,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
   const getNotificationIcon = (type: NotificationItem['type'] | string) => {
     switch (type) {
       case 'DEADLINE':
+      case 'DEADLINE_REMINDER':
         return (
           <div className="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center flex-shrink-0">
             <Flame className="w-4 h-4" />
@@ -184,8 +185,9 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
                   key={notif.id}
                   onClick={() => {
                     if (!notif.isRead) handleMarkAsRead(notif.id);
-                    if (notif.opportunityId) {
-                      handleSelectNotification(notif.opportunityId);
+                    const target = notif.linkUrl || notif.opportunityId;
+                    if (target) {
+                      handleSelectNotification(target);
                       setIsOpen(false);
                     }
                   }}
@@ -213,7 +215,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
                       <span className="font-mono-num">
                         {notif.timestamp || (notif as unknown as { createdAt?: string }).createdAt || ''}
                       </span>
-                      {notif.opportunityId && (
+                      {(notif.linkUrl || notif.opportunityId) && (
                         <span className="text-amber-400 font-medium inline-flex items-center gap-0.5">
                           Buka <ExternalLink className="w-2.5 h-2.5" />
                         </span>

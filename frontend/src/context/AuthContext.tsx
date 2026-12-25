@@ -1,13 +1,22 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import type { EducationLevel } from '@/types';
+import { API_BASE_URL } from '@/lib/opportunities';
 
 export interface User {
   id: string;
   name: string;
   email: string;
   role?: 'STUDENT' | 'ADMIN';
+  educationLevel?: EducationLevel;
   majorId?: string | null;
+  major?: {
+    id: string;
+    name: string;
+    category?: string;
+    educationLevel?: EducationLevel;
+  } | null;
   university?: string | null;
   avatarUrl?: string | null;
 }
@@ -51,6 +60,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch (e) {
         console.error('Gagal memuat sesi user:', e);
       }
+
+      fetch(`${API_BASE_URL}/api/v1/auth/me`, {
+        headers: { Authorization: `Bearer ${savedToken}` },
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (json?.data) {
+            setUser(json.data);
+            localStorage.setItem('kesempatankita_user', JSON.stringify(json.data));
+          }
+        })
+        .catch(() => {});
     }
   }, []);
 

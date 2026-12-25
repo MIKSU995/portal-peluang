@@ -36,6 +36,13 @@ export const authenticateToken = (
     };
 
     const id = decoded.userId || decoded.id || '';
+    if (!id) {
+      return res.status(403).json({
+        status: 'error',
+        message: 'Token tidak valid: identitas pengguna tidak ditemukan.',
+      });
+    }
+
     req.user = {
       id,
       userId: id,

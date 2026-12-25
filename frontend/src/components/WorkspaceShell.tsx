@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -19,9 +19,16 @@ import {
   Menu,
   X,
   ShieldCheck,
+  Clock,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
+import {
+  fetchUserNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+  NOTIFICATIONS_REFRESH_EVENT,
+} from '@/lib/notifications';
 import { AppNotification } from '@/types';
 
 const WORKSPACE_NOTIFICATIONS: AppNotification[] = [
@@ -66,9 +73,32 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
 }) => {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout, openAuthModal } = useAuth();
+  const { user, token, logout, openAuthModal } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>(WORKSPACE_NOTIFICATIONS);
+
+  useEffect(() => {
+    if (!token) {
+      setNotifications(WORKSPACE_NOTIFICATIONS);
+      return;
+    }
+
+    let active = true;
+    const loadNotifications = () => {
+      fetchUserNotifications(token)
+        .then((items) => {
+          if (active) setNotifications(items);
+        })
+        .catch(() => {});
+    };
+
+    loadNotifications();
+    window.addEventListener(NOTIFICATIONS_REFRESH_EVENT, loadNotifications);
+    return () => {
+      active = false;
+      window.removeEventListener(NOTIFICATIONS_REFRESH_EVENT, loadNotifications);
+    };
+  }, [token]);
 
   const mainLinks = [
     {
@@ -90,6 +120,12 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
       icon: ClipboardList,
       count: trackerCount,
       active: pathname === '/lamaran',
+    },
+    {
+      label: 'Pengingat Deadline',
+      href: '/pengingat',
+      icon: Clock,
+      active: pathname === '/pengingat',
     },
     {
       label: 'Cari Tim Lomba',
@@ -328,16 +364,28 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
             </span>
             <NotificationDropdown
               notifications={notifications}
-              onMarkAsRead={(id) =>
+              onMarkAsRead={(id) => {
                 setNotifications((prev) =>
                   prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
-                )
-              }
-              onMarkAllAsRead={() =>
-                setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })))
-              }
+                );
+                if (token) {
+                  markNotificationRead(id, token).catch(() => {});
+                }
+              }}
+              onMarkAllAsRead={() => {
+                setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+                if (token) {
+                  markAllNotificationsRead(token).catch(() => {});
+                }
+              }}
               onClearNotifications={() => setNotifications([])}
-              onSelectNotification={() => router.push('/peluang')}
+              onSelectNotification={(target) => {
+                if (target?.startsWith('/')) {
+                  router.push(target);
+                } else {
+                  router.push('/peluang');
+                }
+              }}
             />
           </div>
         </div>

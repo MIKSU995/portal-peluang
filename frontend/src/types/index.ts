@@ -1,5 +1,11 @@
 // frontend/src/types/index.ts
 
+export type EducationLevel = 'ALL' | 'SMA' | 'SMK' | 'KULIAH';
+
+export type TrustStatus = 'VERIFIED' | 'PENDING_REVIEW' | 'FLAGGED_FISHY';
+
+export type ReminderType = 'OPPORTUNITY' | 'ASSIGNMENT' | 'OTHER';
+
 export type OpportunityCategory = 
   | 'MAGANG' 
   | 'BEASISWA' 
@@ -47,12 +53,44 @@ export interface Opportunity {
 
 export interface AppNotification {
   id: string;
-  type: 'DEADLINE' | 'NEW' | 'UPDATE' | 'REMINDER' | 'INFO'; // <-- Tambahkan 'INFO' di sini
+  type: 'DEADLINE' | 'DEADLINE_REMINDER' | 'NEW' | 'UPDATE' | 'REMINDER' | 'INFO';
   isRead: boolean;
   title: string;
   message: string;
-  opportunityId?: string;
+  opportunityId?: string | null;
+  linkUrl?: string | null;
   timestamp: string;
+}
+
+export interface DeadlineReminder {
+  id: string;
+  userId: string;
+  title: string;
+  type: ReminderType;
+  courseName?: string | null;
+  dueAt: string;
+  remindBeforeHours: number;
+  notes?: string | null;
+  isCompleted: boolean;
+  isNotified: boolean;
+  opportunityId?: string | null;
+  opportunity?: {
+    id: string;
+    title: string;
+    slug: string;
+    organizer?: string;
+    deadline?: string;
+  } | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReminderSummary {
+  total: number;
+  active: number;
+  overdue: number;
+  dueWithin24h: number;
+  completed: number;
 }
 
 export interface FilterState {

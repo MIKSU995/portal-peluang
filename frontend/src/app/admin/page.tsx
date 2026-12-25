@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 
+import type { EducationLevel, TrustStatus } from '@/types';
+
 interface Opportunity {
   id: string;
   title: string;
@@ -15,6 +17,17 @@ interface Opportunity {
   isVerified: boolean;
   isArchived?: boolean;
   status?: string;
+  trustStatus?: TrustStatus;
+  trustReason?: string | null;
+  officialApplyUrl?: string | null;
+  sourceUrl?: string | null;
+  targetEducation?: EducationLevel;
+}
+
+interface AdminSummary {
+  VERIFIED: number;
+  PENDING_REVIEW: number;
+  FLAGGED_FISHY: number;
 }
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
@@ -40,9 +53,16 @@ export default function AdminDashboardPage() {
   const [isAuthorized, setIsAuthorized] = useState(false);
 
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
+  const [summary, setSummary] = useState<AdminSummary>({
+    VERIFIED: 0,
+    PENDING_REVIEW: 0,
+    FLAGGED_FISHY: 0,
+  });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [filterStatus, setFilterStatus] = useState<'ALL' | 'VERIFIED' | 'UNVERIFIED' | 'ARCHIVED'>('ALL');
+  const [filterStatus, setFilterStatus] = useState<
+    'ALL' | 'VERIFIED' | 'PENDING_REVIEW' | 'FLAGGED_FISHY' | 'ARCHIVED'
+  >('ALL');
   const [scraperStatus, setScraperStatus] = useState<{
     lastRun: string;
     status: string;
@@ -64,19 +84,37 @@ export default function AdminDashboardPage() {
     category: 'MAGANG' as Opportunity['category'],
     deadline: '',
     isVerified: false,
+    trustStatus: 'VERIFIED' as TrustStatus,
+    trustReason: '',
+    officialApplyUrl: '',
+    targetEducation: 'KULIAH' as EducationLevel,
   });
 
   const fetchOpportunities = useCallback(async () => {
     try {
       setLoading(true);
       const token = getToken();
-      const res = await fetch(`${API_URL}/api/v1/opportunities?limit=100&includeExpired=true`, {
+      const res = await fetch(`${API_URL}/api/v1/opportunities/admin/list?limit=100`, {
         cache: 'no-store',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!res.ok) throw new Error('Gagal memuat peluang');
-      const data = await res.json();
-      setOpportunities(Array.isArray(data) ? data : data.data || []);
+      const json = await res.json();
+      const list: Opportunity[] = Array.isArray(json) ? json : json.data || [];
+      setOpportunities(list);
+      if (json?.meta?.summary) {
+        setSummary({
+          VERIFIED: Number(json.meta.summary.VERIFIED || 0),
+          PENDING_REVIEW: Number(json.meta.summary.PENDING_REVIEW || 0),
+          FLAGGED_FISHY: Number(json.meta.summary.FLAGGED_FISHY || 0),
+        });
+      } else {
+        setSummary({
+          VERIFIED: list.filter((o) => (o.trustStatus || (o.isVerified ? 'VERIFIED' : 'PENDING_REVIEW')) === 'VERIFIED').length,
+          PENDING_REVIEW: list.filter((o) => (o.trustStatus || (o.isVerified ? 'VERIFIED' : 'PENDING_REVIEW')) === 'PENDING_REVIEW').length,
+          FLAGGED_FISHY: list.filter((o) => o.trustStatus === 'FLAGGED_FISHY').length,
+        });
+      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -171,7 +209,11 @@ export default function AdminDashboardPage() {
     );
   }
 
-  const handleToggleVerify = async (item: Opportunity) => {
+  const handleTrustUpdate = async (
+    item: Opportunity,
+    nextStatus: TrustStatus,
+    reason?: string
+  ) => {
     const token = getToken();
     try {
       const res = await fetch(`${API_URL}/api/v1/opportunities/${item.id}`, {
@@ -180,19 +222,43 @@ export default function AdminDashboardPage() {
           'Content-Type': 'application/json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ isVerified: !item.isVerified }),
+        body: JSON.stringify({
+          trustStatus: nextStatus,
+          isVerified: nextStatus === 'VERIFIED',
+          ...(reason !== undefined ? { trustReason: reason } : {}),
+        }),
       });
       if (res.ok) {
-        setOpportunities((prev) =>
-          prev.map((opp) => (opp.id === item.id ? { ...opp, isVerified: !opp.isVerified } : opp))
-        );
+        await fetchOpportunities();
       } else {
         const errData = await res.json().catch(() => null);
-        alert(errData?.message || `Gagal memperbarui verifikasi (HTTP ${res.status}).`);
+        alert(errData?.message || `Gagal memperbarui status (HTTP ${res.status}).`);
       }
     } catch (err) {
-      console.error('Gagal update verifikasi:', err);
-      alert('Terjadi kesalahan jaringan saat memperbarui verifikasi.');
+      console.error('Gagal update status:', err);
+      alert('Terjadi kesalahan jaringan saat memperbarui status.');
+    }
+  };
+
+  const handleDelete = async (item: Opportunity) => {
+    if (!confirm(`Hapus permanen peluang "${item.title}"? Tindakan ini tidak bisa dibatalkan.`)) {
+      return;
+    }
+    const token = getToken();
+    try {
+      const res = await fetch(`${API_URL}/api/v1/opportunities/${item.id}`, {
+        method: 'DELETE',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (res.ok) {
+        await fetchOpportunities();
+      } else {
+        const errData = await res.json().catch(() => null);
+        alert(errData?.message || `Gagal menghapus peluang (HTTP ${res.status}).`);
+      }
+    } catch (err) {
+      console.error('Gagal menghapus:', err);
+      alert('Terjadi kesalahan jaringan saat menghapus peluang.');
     }
   };
 
@@ -231,6 +297,10 @@ export default function AdminDashboardPage() {
       category: 'MAGANG',
       deadline: '',
       isVerified: true,
+      trustStatus: 'VERIFIED',
+      trustReason: '',
+      officialApplyUrl: '',
+      targetEducation: 'KULIAH',
     });
     setIsModalOpen(true);
   };
@@ -243,6 +313,10 @@ export default function AdminDashboardPage() {
       category: item.category,
       deadline: item.deadline ? item.deadline.slice(0, 10) : '',
       isVerified: item.isVerified,
+      trustStatus: item.trustStatus || (item.isVerified ? 'VERIFIED' : 'PENDING_REVIEW'),
+      trustReason: item.trustReason || '',
+      officialApplyUrl: item.officialApplyUrl || item.sourceUrl || '',
+      targetEducation: item.targetEducation || 'KULIAH',
     });
     setIsModalOpen(true);
   };
@@ -256,13 +330,19 @@ export default function AdminDashboardPage() {
       : `${API_URL}/api/v1/opportunities`;
 
     try {
+      const payload = {
+        ...formData,
+        isVerified: formData.trustStatus === 'VERIFIED',
+        trustReason: formData.trustReason.trim() || null,
+        officialApplyUrl: formData.officialApplyUrl.trim() || null,
+      };
       const res = await fetch(url, {
         method,
         headers: {
           'Content-Type': 'application/json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
       if (res.ok) {
         setIsModalOpen(false);
@@ -282,14 +362,15 @@ export default function AdminDashboardPage() {
       item.title.toLowerCase().includes(search.toLowerCase()) ||
       item.organizer.toLowerCase().includes(search.toLowerCase());
     if (!matchSearch) return false;
-    if (filterStatus === 'VERIFIED') return item.isVerified && !item.isArchived;
-    if (filterStatus === 'UNVERIFIED') return !item.isVerified && !item.isArchived;
+    const effectiveTrust: TrustStatus =
+      item.trustStatus || (item.isVerified ? 'VERIFIED' : 'PENDING_REVIEW');
+    if (filterStatus === 'VERIFIED') return effectiveTrust === 'VERIFIED' && !item.isArchived;
+    if (filterStatus === 'PENDING_REVIEW')
+      return effectiveTrust === 'PENDING_REVIEW' && !item.isArchived;
+    if (filterStatus === 'FLAGGED_FISHY') return effectiveTrust === 'FLAGGED_FISHY';
     if (filterStatus === 'ARCHIVED') return Boolean(item.isArchived);
     return true;
   });
-
-  const totalVerified = opportunities.filter((o) => o.isVerified).length;
-  const totalArchived = opportunities.filter((o) => o.isArchived).length;
 
   return (
     <div className="min-h-screen bg-[#070C1E] text-zinc-100 p-6 md:p-8">
@@ -324,18 +405,22 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Kartu Ringkasan & Status Scraper */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
           <div className="bg-slate-900/70 border border-white/10 rounded-xl p-4">
             <p className="text-xs text-zinc-400">Total Peluang</p>
             <p className="text-2xl font-bold mt-1">{opportunities.length}</p>
           </div>
           <div className="bg-slate-900/70 border border-white/10 rounded-xl p-4">
-            <p className="text-xs text-zinc-400">Terverifikasi</p>
-            <p className="text-2xl font-bold text-emerald-400 mt-1">{totalVerified}</p>
+            <p className="text-xs text-zinc-400">Verified</p>
+            <p className="text-2xl font-bold text-emerald-400 mt-1">{summary.VERIFIED}</p>
           </div>
           <div className="bg-slate-900/70 border border-white/10 rounded-xl p-4">
-            <p className="text-xs text-zinc-400">Diarsipkan</p>
-            <p className="text-2xl font-bold text-zinc-400 mt-1">{totalArchived}</p>
+            <p className="text-xs text-zinc-400">Pending Review</p>
+            <p className="text-2xl font-bold text-amber-400 mt-1">{summary.PENDING_REVIEW}</p>
+          </div>
+          <div className="bg-slate-900/70 border border-white/10 rounded-xl p-4">
+            <p className="text-xs text-zinc-400">Flagged Fishy</p>
+            <p className="text-2xl font-bold text-rose-400 mt-1">{summary.FLAGGED_FISHY}</p>
           </div>
           <div className="bg-slate-900/70 border border-amber-400/20 rounded-xl p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between">
@@ -369,7 +454,9 @@ export default function AdminDashboardPage() {
             className="w-full sm:w-80 px-4 py-2 rounded-lg bg-slate-900 border border-white/10 text-sm focus:outline-none focus:border-amber-400"
           />
           <div className="flex items-center gap-2 flex-wrap">
-            {(['ALL', 'VERIFIED', 'UNVERIFIED', 'ARCHIVED'] as const).map((tab) => (
+            {(
+              ['ALL', 'VERIFIED', 'PENDING_REVIEW', 'FLAGGED_FISHY', 'ARCHIVED'] as const
+            ).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setFilterStatus(tab)}
@@ -380,8 +467,9 @@ export default function AdminDashboardPage() {
                 }`}
               >
                 {tab === 'ALL' && 'Semua'}
-                {tab === 'VERIFIED' && 'Terverifikasi'}
-                {tab === 'UNVERIFIED' && 'Belum Verifikasi'}
+                {tab === 'VERIFIED' && `Verified (${summary.VERIFIED})`}
+                {tab === 'PENDING_REVIEW' && `Pending (${summary.PENDING_REVIEW})`}
+                {tab === 'FLAGGED_FISHY' && `Fishy (${summary.FLAGGED_FISHY})`}
                 {tab === 'ARCHIVED' && 'Arsip'}
               </button>
             ))}
@@ -419,7 +507,14 @@ export default function AdminDashboardPage() {
                     <tr key={item.id} className="hover:bg-white/[0.02] transition">
                       <td className="px-4 py-3">
                         <p className="font-medium text-zinc-100">{item.title}</p>
-                        <p className="text-xs text-zinc-400">{item.organizer}</p>
+                        <p className="text-xs text-zinc-400">
+                          {item.organizer} • {item.targetEducation || 'KULIAH'}
+                        </p>
+                        {(item.officialApplyUrl || item.sourceUrl) && (
+                          <p className="text-[11px] text-zinc-500 truncate max-w-md mt-0.5">
+                            {item.officialApplyUrl || item.sourceUrl}
+                          </p>
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-white/5 text-amber-400 border border-white/10">
@@ -431,29 +526,55 @@ export default function AdminDashboardPage() {
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          {item.isVerified ? (
+                          {(item.trustStatus || (item.isVerified ? 'VERIFIED' : 'PENDING_REVIEW')) ===
+                          'VERIFIED' ? (
                             <span className="px-2 py-0.5 text-[11px] rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                              Terverifikasi
+                              Verified
+                            </span>
+                          ) : item.trustStatus === 'FLAGGED_FISHY' ? (
+                            <span className="px-2 py-0.5 text-[11px] rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                              Flagged Fishy
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 text-[11px] rounded-full bg-zinc-500/15 text-zinc-400 border border-white/10">
-                              Pending
+                            <span className="px-2 py-0.5 text-[11px] rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                              Pending Review
                             </span>
                           )}
                           {item.isArchived && (
-                            <span className="px-2 py-0.5 text-[11px] rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                            <span className="px-2 py-0.5 text-[11px] rounded-full bg-zinc-500/15 text-zinc-400 border border-white/10">
                               Arsip
                             </span>
                           )}
                         </div>
+                        {item.trustReason && (
+                          <p className="text-[11px] text-zinc-400 mt-1 max-w-xs truncate">
+                            {item.trustReason}
+                          </p>
+                        )}
                       </td>
-                      <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
-                        <button
-                          onClick={() => handleToggleVerify(item)}
-                          className="text-xs px-2.5 py-1 rounded border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 transition"
-                        >
-                          {item.isVerified ? 'Batal Verifikasi' : 'Verifikasi'}
-                        </button>
+                      <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                        {(item.trustStatus || (item.isVerified ? 'VERIFIED' : 'PENDING_REVIEW')) !==
+                        'VERIFIED' ? (
+                          <button
+                            onClick={() => handleTrustUpdate(item, 'VERIFIED', '')}
+                            className="text-xs px-2.5 py-1 rounded border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 transition"
+                          >
+                            Verifikasi
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() =>
+                              handleTrustUpdate(
+                                item,
+                                'FLAGGED_FISHY',
+                                'Ditandai manual oleh admin untuk peninjauan tautan/konten.'
+                              )
+                            }
+                            className="text-xs px-2.5 py-1 rounded border border-amber-500/30 text-amber-400 hover:bg-amber-500/10 transition"
+                          >
+                            Tandai Fishy
+                          </button>
+                        )}
                         <button
                           onClick={() => openEditModal(item)}
                           className="text-xs px-2.5 py-1 rounded border border-white/10 text-zinc-200 hover:bg-white/5 transition"
@@ -462,9 +583,15 @@ export default function AdminDashboardPage() {
                         </button>
                         <button
                           onClick={() => handleArchive(item)}
+                          className="text-xs px-2.5 py-1 rounded border border-white/10 text-zinc-400 hover:bg-white/5 transition"
+                        >
+                          {item.isArchived ? 'Pulihkan' : 'Arsip'}
+                        </button>
+                        <button
+                          onClick={() => handleDelete(item)}
                           className="text-xs px-2.5 py-1 rounded border border-rose-500/30 text-rose-400 hover:bg-rose-500/10 transition"
                         >
-                          {item.isArchived ? 'Pulihkan' : 'Arsipkan'}
+                          Hapus
                         </button>
                       </td>
                     </tr>
@@ -534,15 +661,68 @@ export default function AdminDashboardPage() {
                 />
               </div>
             </div>
-            <label className="flex items-center gap-2 text-sm text-zinc-300 pt-1">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs text-zinc-400 mb-1">Status Moderasi</label>
+                <select
+                  value={formData.trustStatus}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      trustStatus: e.target.value as TrustStatus,
+                      isVerified: e.target.value === 'VERIFIED',
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-white/10 text-sm"
+                >
+                  <option value="VERIFIED">VERIFIED</option>
+                  <option value="PENDING_REVIEW">PENDING_REVIEW</option>
+                  <option value="FLAGGED_FISHY">FLAGGED_FISHY</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs text-zinc-400 mb-1">Target Jenjang</label>
+                <select
+                  value={formData.targetEducation}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      targetEducation: e.target.value as EducationLevel,
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-white/10 text-sm"
+                >
+                  <option value="ALL">Semua Jenjang</option>
+                  <option value="SMA">SMA / MA</option>
+                  <option value="SMK">SMK</option>
+                  <option value="KULIAH">Kuliah</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs text-zinc-400 mb-1">URL Pendaftaran Resmi</label>
               <input
-                type="checkbox"
-                checked={formData.isVerified}
-                onChange={(e) => setFormData({ ...formData, isVerified: e.target.checked })}
-                className="rounded border-white/20"
+                type="url"
+                value={formData.officialApplyUrl}
+                onChange={(e) =>
+                  setFormData({ ...formData, officialApplyUrl: e.target.value })
+                }
+                placeholder="https://..."
+                className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-white/10 text-sm"
               />
-              Tandai sebagai Terverifikasi
-            </label>
+            </div>
+            <div>
+              <label className="block text-xs text-zinc-400 mb-1">
+                Alasan Moderasi (Opsional)
+              </label>
+              <input
+                type="text"
+                value={formData.trustReason}
+                onChange={(e) => setFormData({ ...formData, trustReason: e.target.value })}
+                placeholder="Contoh: Tautan resmi terverifikasi / domain mencurigakan"
+                className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-white/10 text-sm"
+              />
+            </div>
             <div className="flex justify-end gap-2 pt-3 border-t border-white/10">
               <button
                 type="button"
