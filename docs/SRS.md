@@ -49,6 +49,7 @@
 - **FR-02.2**: Katalog `/peluang` menyediakan pencarian cepat, tab kategori, panel filter lanjutan (Jenjang, Jurusan dinamis `/majors?level=...`, Urutkan, Sumber Resmi), dan tampilan Split-View.
 - **FR-02.3**: Halaman detail khusus `/peluang/[slug]` (`GET /api/v1/opportunities/:slug`) menampilkan penyelenggara, lokasi, benefit, persyaratan lengkap, status verifikasi (`trustStatus`), jenjang sasaran (`targetEducation`), tombol bagikan WhatsApp/salin link, serta tombol **"Daftar di Situs Resmi"** yang mengarah ke `officialApplyUrl || sourceUrl` disertai label domain resmi.
 - **FR-02.4**: Rekomendasi personal (`GET /api/v1/opportunities/recommended?majorId=...&level=...`) menyesuaikan jurusan dan jenjang pengguna.
+- **FR-02.5**: **Pelacak Lokasi Tujuan (`LocationTrackerCard`)** pada detail peluang menyediakan navigasi mandiri (Rute GPS, Rute Transportasi Umum/Transum, Lihat Peta, Salin Alamat) serta kustomisasi titik lokasi/gedung spesifik per peluang (`localStorage`).
 
 ### FR-03 — Scraper Otomatis Per Jam & Filter Anti-Fishy (`scraper/`)
 - **FR-03.1**: GitHub Actions (`daily-scraper.yml`) menjalankan `scraper.py` otomatis **setiap 1 jam sekali** (`cron: "0 * * * *"`) dengan *concurrency lock* dan mendukung eksekusi manual (`workflow_dispatch`).

@@ -106,6 +106,37 @@ export function getOfficialDomainLabel(url: string): string {
   }
 }
 
+export function buildDestinationQuery(
+  organizer: string,
+  location: string,
+  customPin?: string
+): string {
+  if (customPin && customPin.trim()) {
+    return customPin.trim();
+  }
+  const cleanLoc = (location || '')
+    .replace(/\((?:hybrid|remote|on-site|online|kampus[^)]*)\)/gi, '')
+    .trim();
+  const cleanOrg = (organizer || '').replace(/\(.*?\)/g, '').trim();
+  if (!cleanLoc || /online|seluruh indonesia|nasional/i.test(cleanLoc)) {
+    return cleanOrg || cleanLoc || 'Indonesia';
+  }
+  return `${cleanOrg} ${cleanLoc}`.trim();
+}
+
+export function getGoogleMapsSearchUrl(query: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+
+export function getGoogleMapsDirectionsUrl(
+  query: string,
+  travelMode: 'driving' | 'transit' | 'two_wheeler' = 'driving'
+): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+    query
+  )}&travelmode=${travelMode}`;
+}
+
 export const SAMPLE_OPPORTUNITIES: OpportunityItem[] = [
   {
     id: '1',

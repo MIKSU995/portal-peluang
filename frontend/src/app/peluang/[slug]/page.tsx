@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { WorkspaceShell } from '@/components/WorkspaceShell';
 import { AuthModal } from '@/components/AuthModal';
+import { LocationTrackerCard } from '@/components/LocationTrackerCard';
 import {
   TRACKER_STATUS_OPTIONS,
   TrackerStatus,
@@ -336,6 +337,13 @@ export default function OpportunityDetailPage() {
                   </ul>
                 </div>
               )}
+
+              {/* Pelacak Lokasi Tujuan */}
+              <LocationTrackerCard
+                opportunityId={opp.id}
+                organizer={opp.organizer}
+                location={opp.location}
+              />
 
               {/* Pelacak Progres */}
               <div className="p-4 rounded-xl bg-[#161922] border border-white/[0.08] space-y-3">

@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { WorkspaceShell } from '@/components/WorkspaceShell';
 import { AuthModal } from '@/components/AuthModal';
+import { LocationTrackerCard } from '@/components/LocationTrackerCard';
 import { OpportunityModal } from '@/components/OpportunityModal';
 import {
   TRACKER_STATUS_OPTIONS,
@@ -634,6 +635,14 @@ function PeluangContent() {
                       </ul>
                     </div>
                   )}
+
+                  {/* Pelacak Lokasi Tujuan (Collapsible) */}
+                  <LocationTrackerCard
+                    opportunityId={selectedOpp.id}
+                    organizer={selectedOpp.organizer}
+                    location={selectedOpp.location}
+                    compact
+                  />
 
                   {/* Tracker Status Lamaran (Ringkas & Collapsible) */}
                   <div className="rounded-xl bg-[#161922] border border-white/[0.08] overflow-hidden">

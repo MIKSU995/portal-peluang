@@ -12,6 +12,7 @@ import {
   TrackedApplication,
   TrackerStatus,
 } from '@/components/ApplicationTrackerPanel';
+import { LocationTrackerCard } from '@/components/LocationTrackerCard';
 import { getOfficialDomainLabel, getOpportunityApplyUrl } from '@/lib/opportunities';
 
 interface OpportunityModalProps {
@@ -181,6 +182,14 @@ export const OpportunityModal: React.FC<OpportunityModalProps> = ({
               </ul>
             </div>
           )}
+
+          {/* Pelacak Lokasi Tujuan */}
+          <LocationTrackerCard
+            opportunityId={opp.id}
+            organizer={opp.organizer || opp.company}
+            location={opp.location}
+            compact
+          />
 
           {/* Pelacak Progres dengan Pill Interaktif */}
           {onUpdateApplication && (
