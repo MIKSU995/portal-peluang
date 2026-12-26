@@ -14,7 +14,7 @@
 ### 1.2 Ruang Lingkup
 1. **Frontend Web (`frontend/`)**: Next.js 14 App Router, Tailwind CSS, tema gelap minimalis (`#0C0D12` / `#11131A` / `#161922`, aksen `amber-400`), dideploy di Vercel (`portal-peluang.vercel.app`).
 2. **Backend REST API (`backend/`)**: Express + TypeScript + Prisma ORM 5.22.0, dideploy di Vercel (`portal-peluang-api.vercel.app`), terhubung ke **TiDB Cloud** (MySQL compatible).
-3. **Ethical Daily Scraper (`scraper/`)**: Python + `httpx` + `BeautifulSoup4` yang berjalan otomatis **minimal 1× sehari** via GitHub Actions (`.github/workflows/daily-scraper.yml` pukul `00:00 UTC` / `07:00 WIB`).
+3. **Ethical Hourly Scraper (`scraper/`)**: Python + `httpx` + `BeautifulSoup4` yang berjalan otomatis **setiap 1 jam sekali** via GitHub Actions (`.github/workflows/daily-scraper.yml`, `cron: "0 * * * *"`).
 
 ---
 
@@ -50,8 +50,8 @@
 - **FR-02.3**: Halaman detail khusus `/peluang/[slug]` (`GET /api/v1/opportunities/:slug`) menampilkan penyelenggara, lokasi, benefit, persyaratan lengkap, status verifikasi (`trustStatus`), jenjang sasaran (`targetEducation`), tombol bagikan WhatsApp/salin link, serta tombol **"Daftar di Situs Resmi"** yang mengarah ke `officialApplyUrl || sourceUrl` disertai label domain resmi.
 - **FR-02.4**: Rekomendasi personal (`GET /api/v1/opportunities/recommended?majorId=...&level=...`) menyesuaikan jurusan dan jenjang pengguna.
 
-### FR-03 — Scraper Harian & Filter Anti-Fishy (`scraper/`)
-- **FR-03.1**: GitHub Actions (`daily-scraper.yml`) menjalankan `scraper.py` minimal 1× setiap hari (`cron: "0 0 * * *"`) dan mendukung eksekusi manual (`workflow_dispatch`).
+### FR-03 — Scraper Otomatis Per Jam & Filter Anti-Fishy (`scraper/`)
+- **FR-03.1**: GitHub Actions (`daily-scraper.yml`) menjalankan `scraper.py` otomatis **setiap 1 jam sekali** (`cron: "0 * * * *"`) dengan *concurrency lock* dan mendukung eksekusi manual (`workflow_dispatch`).
 - **FR-03.2**: Scraper mematuhi `robots.txt`, membersihkan parameter tracking iklan (`clean_official_url`), melakukan sanitasi HTML (`sanitize_html`), dan mencegah duplikasi dengan `contentHash`.
 - **FR-03.3**: Modul `assess_trust_status` di `sanitizer.py` menilai setiap peluang:
   - **FLAGGED_FISHY**: URL shortener (`bit.ly`, `s.id`, `tinyurl.com`, dll.), chat langsung (`wa.me`, `t.me`), URL dengan `@` spoofing, atau indikasi penipuan (uang jaminan, deposit, biaya admin, transfer rekening pribadi, klaim tanpa seleksi).

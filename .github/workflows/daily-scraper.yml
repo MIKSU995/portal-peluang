@@ -1,13 +1,18 @@
-name: Daily Opportunity Scraper
+name: Hourly Opportunity Scraper
 
 on:
   schedule:
-    - cron: "0 0 * * *" # Jalan otomatis setiap hari pukul 07:00 WIB (00:00 UTC)
+    - cron: "0 * * * *" # Jalan otomatis setiap 1 jam sekali (menit ke-00)
   workflow_dispatch: # Bisa dijalankan manual kapan saja dari tab Actions
+
+concurrency:
+  group: opportunity-scraper
+  cancel-in-progress: false
 
 jobs:
   run-scraper:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
