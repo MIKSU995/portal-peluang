@@ -13,7 +13,6 @@ import {
   GraduationCap,
   Trophy,
   BookOpen,
-  Home,
   LogOut,
   User as UserIcon,
   Menu,
@@ -153,7 +152,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
       <div className="space-y-6">
         {/* Brand */}
         <div className="flex items-center justify-between px-1">
-          <Link href="/" className="flex items-center gap-2.5">
+          <Link href="/peluang" className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-[#161922] border border-white/[0.1] p-1 flex items-center justify-center">
               <Image
                 src="/kesempatankita-icon.png"
@@ -214,7 +213,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
         </div>
       </div>
 
-      {/* Footer Sidebar: Masukan, Beranda & Akun */}
+      {/* Footer Sidebar: Masukan & Akun */}
       <div className="space-y-2 pt-4 border-t border-white/[0.07]">
         <button
           type="button"
@@ -227,14 +226,6 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
           <MessageSquarePlus className="w-4 h-4 text-amber-400" />
           <span>Masukan &amp; Saran</span>
         </button>
-
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04] transition-colors"
-        >
-          <Home className="w-4 h-4 text-zinc-500" />
-          <span>Halaman Beranda</span>
-        </Link>
 
         {user ? (
           <div className="p-2.5 rounded-xl bg-[#161922] border border-white/[0.08] flex items-center justify-between gap-2">

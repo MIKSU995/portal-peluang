@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { X, Mail, Lock, User as UserIcon, Building2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
@@ -28,8 +29,22 @@ export function AuthModal({
   const [loading, setLoading] = useState(false);
 
   const { login } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
 
   if (!isOpen) return null;
+
+  const navigateAfterAuth = () => {
+    const inWorkspace =
+      pathname?.startsWith('/peluang') ||
+      pathname?.startsWith('/lamaran') ||
+      pathname?.startsWith('/pengingat') ||
+      pathname?.startsWith('/tim') ||
+      pathname?.startsWith('/profil');
+    if (!inWorkspace) {
+      router.push('/peluang');
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,10 +74,12 @@ export function AuthModal({
         login(data.data.token, data.data.user);
         onSuccess();
         onClose();
+        navigateAfterAuth();
       } else if (data.token && data.user) {
         login(data.token, data.user);
         onSuccess();
         onClose();
+        navigateAfterAuth();
       } else {
         throw new Error('Response server tidak valid');
       }

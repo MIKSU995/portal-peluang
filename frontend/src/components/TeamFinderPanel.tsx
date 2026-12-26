@@ -13,7 +13,7 @@ import {
   X,
   Lock,
 } from 'lucide-react';
-import { OpportunityItem } from '@/app/page';
+import { OpportunityItem } from '@/lib/opportunities';
 import { useAuth } from '@/context/AuthContext';
 import { Tilt3D } from '@/components/Tilt3D';
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/+$/, '');

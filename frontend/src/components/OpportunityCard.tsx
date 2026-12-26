@@ -6,7 +6,7 @@ import {
   Award, Briefcase, BookOpen,
   Flame, ChevronRight, Trophy, MapPin, Building2
 } from 'lucide-react';
-import { OpportunityItem } from '@/app/page';
+import { OpportunityItem } from '@/lib/opportunities';
 
 interface OpportunityCardProps {
   opportunity: OpportunityItem;

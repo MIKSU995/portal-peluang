@@ -6,14 +6,13 @@ import {
   CheckCircle2, Award, Bookmark, Share2, Check,
   CalendarPlus, FileText, CheckSquare, ClipboardList, Users
 } from 'lucide-react';
-import { OpportunityItem } from '@/app/page';
+import { OpportunityItem, getOfficialDomainLabel, getOpportunityApplyUrl } from '@/lib/opportunities';
 import {
   TRACKER_STATUS_OPTIONS,
   TrackedApplication,
   TrackerStatus,
 } from '@/components/ApplicationTrackerPanel';
 import { LocationTrackerCard } from '@/components/LocationTrackerCard';
-import { getOfficialDomainLabel, getOpportunityApplyUrl } from '@/lib/opportunities';
 
 interface OpportunityModalProps {
   opportunity: OpportunityItem | null;

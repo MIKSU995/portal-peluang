@@ -13,7 +13,7 @@ import {
   Award,
   ArrowLeft,
 } from 'lucide-react';
-import { OpportunityItem } from '@/app/page';
+import { OpportunityItem } from '@/lib/opportunities';
 import { Tilt3D } from '@/components/Tilt3D';
 
 export type TrackerStatus = 'saved' | 'preparing' | 'applied' | 'interview' | 'accepted';
