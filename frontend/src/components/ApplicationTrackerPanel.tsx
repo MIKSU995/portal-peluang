@@ -12,8 +12,12 @@ import {
   MessageSquare,
   Award,
   ArrowLeft,
+  CheckSquare,
+  Square,
+  ChevronDown,
 } from 'lucide-react';
-import { OpportunityItem } from '@/lib/opportunities';
+import { OpportunityItem, getOpportunityApplyUrl } from '@/lib/opportunities';
+import { useAuth } from '@/context/AuthContext';
 import { Tilt3D } from '@/components/Tilt3D';
 
 export type TrackerStatus = 'saved' | 'preparing' | 'applied' | 'interview' | 'accepted';
@@ -80,12 +84,47 @@ export const ApplicationTrackerPanel: React.FC<ApplicationTrackerPanelProps> = (
   onOpenDetails,
   onBackToAll,
 }) => {
+  const { user } = useAuth();
+  const [expandedChecklists, setExpandedChecklists] = React.useState<Record<string, boolean>>({});
+  const [checkedMap, setCheckedMap] = React.useState<Record<string, Record<number, boolean>>>({});
+
   const trackedEntries = Object.values(applications)
     .map((app) => ({
       app,
       opp: opportunities.find((o) => o.id === app.opportunityId),
     }))
     .filter((entry): entry is { app: TrackedApplication; opp: OpportunityItem } => Boolean(entry.opp));
+
+  React.useEffect(() => {
+    if (!user?.id || typeof window === 'undefined') {
+      setCheckedMap({});
+      return;
+    }
+    const next: Record<string, Record<number, boolean>> = {};
+    for (const { opp } of trackedEntries) {
+      const raw = localStorage.getItem(`kesempatankita_checklist_${user.id}_${opp.id}`);
+      if (raw) {
+        try {
+          next[opp.id] = JSON.parse(raw);
+        } catch {}
+      }
+    }
+    setCheckedMap(next);
+  }, [user?.id, trackedEntries.length]);
+
+  const toggleChecklistItem = (oppId: string, idx: number) => {
+    if (!user?.id) return;
+    setCheckedMap((prev) => {
+      const oppChecks = { ...(prev[oppId] || {}), [idx]: !prev[oppId]?.[idx] };
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(
+          `kesempatankita_checklist_${user.id}_${oppId}`,
+          JSON.stringify(oppChecks)
+        );
+      }
+      return { ...prev, [oppId]: oppChecks };
+    });
+  };
 
   return (
     <div className="space-y-5">
@@ -206,6 +245,86 @@ export const ApplicationTrackerPanel: React.FC<ApplicationTrackerPanelProps> = (
                       {app.notes}
                     </div>
                   )}
+
+                  {/* Checklist Persiapan Berkas Interaktif */}
+                  {(() => {
+                    const checklistItems =
+                      opp.requirements && opp.requirements.length > 0
+                        ? opp.requirements
+                        : [
+                            'CV / Resume Terbaru',
+                            'Transkrip Nilai / Rapor Terakhir',
+                            'Surat Pengantar / Rekomendasi Resmi',
+                          ];
+                    const oppChecks = checkedMap[opp.id] || {};
+                    const doneCount = checklistItems.filter((_, i) => oppChecks[i]).length;
+                    const isExpanded = Boolean(expandedChecklists[opp.id]);
+
+                    return (
+                      <div className="rounded-xl bg-[#161922] border border-white/[0.07] overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedChecklists((prev) => ({
+                              ...prev,
+                              [opp.id]: !prev[opp.id],
+                            }))
+                          }
+                          className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.02] transition-colors"
+                        >
+                          <span className="text-xs font-medium text-zinc-200 flex items-center gap-2">
+                            <CheckCircle2
+                              className={`w-3.5 h-3.5 ${
+                                doneCount === checklistItems.length
+                                  ? 'text-emerald-400'
+                                  : 'text-amber-400'
+                              }`}
+                            />
+                            <span>Checklist Berkas</span>
+                            <span className="font-mono-num text-[11px] px-1.5 py-0.5 rounded bg-white/[0.06] text-zinc-300">
+                              {doneCount}/{checklistItems.length}
+                            </span>
+                          </span>
+                          <ChevronDown
+                            className={`w-3.5 h-3.5 text-zinc-400 transition-transform ${
+                              isExpanded ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </button>
+
+                        {isExpanded && (
+                          <div className="px-3.5 pb-3 pt-1.5 border-t border-white/[0.06] space-y-2">
+                            {checklistItems.map((req, idx) => {
+                              const checked = Boolean(oppChecks[idx]);
+                              return (
+                                <button
+                                  key={idx}
+                                  type="button"
+                                  onClick={() => toggleChecklistItem(opp.id, idx)}
+                                  className="w-full flex items-start gap-2 text-left text-xs group"
+                                >
+                                  {checked ? (
+                                    <CheckSquare className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+                                  ) : (
+                                    <Square className="w-4 h-4 text-zinc-500 group-hover:text-amber-400 flex-shrink-0 mt-0.5" />
+                                  )}
+                                  <span
+                                    className={`leading-relaxed ${
+                                      checked
+                                        ? 'line-through text-zinc-500'
+                                        : 'text-zinc-300 group-hover:text-zinc-100'
+                                    }`}
+                                  >
+                                    {req}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 <div className="pt-3 border-t border-white/[0.06] space-y-3">
@@ -237,7 +356,7 @@ export const ApplicationTrackerPanel: React.FC<ApplicationTrackerPanelProps> = (
                       Detail
                     </button>
                     <a
-                      href={opp.registrationUrl || opp.link}
+                      href={getOpportunityApplyUrl(opp)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-semibold btn-3d"
