@@ -41,7 +41,7 @@ class ScraperSettings(BaseSettings):
         "bankmandiri.co.id",
         "kip-kuliah.kemdiktisaintek.go.id",
         "kip-kuliah.kemdikbud.go.id",
-        "vokasi.kemdikbud.go.id",
+        "ayomagangvokasi.id",
         "mitrasdudi.kemdikbud.go.id",
         "kemnaker.go.id",
         "karir.bca.co.id",

@@ -396,6 +396,35 @@ export const ingestOpportunity = async (req: Request, res: Response) => {
       },
     });
     if (existing) {
+      const needsSync =
+        existing.sourceUrl !== sourceUrl ||
+        existing.officialApplyUrl !== officialApplyUrl ||
+        existing.trustStatus !== trustStatus ||
+        existing.trustReason !== trustReason ||
+        existing.deadline.getTime() !== deadline.getTime();
+
+      if (needsSync) {
+        const updated = await prisma.opportunity.update({
+          where: { id: existing.id },
+          data: {
+            sourceUrl,
+            officialApplyUrl,
+            sourceDomain,
+            deadline,
+            targetEducation,
+            trustStatus,
+            trustReason,
+            isVerified,
+            lastVerifiedAt: isVerified ? new Date() : null,
+          },
+        });
+        return res.status(200).json({
+          status: 'updated',
+          message: 'Peluang diperbarui otomatis dari scraper.',
+          data: updated,
+        });
+      }
+
       return res.status(409).json({ status: 'conflict', message: 'Peluang sudah ada (duplikat).' });
     }
 

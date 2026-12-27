@@ -3,6 +3,11 @@ name: Hourly Opportunity Scraper
 on:
   schedule:
     - cron: "0 * * * *" # Jalan otomatis setiap 1 jam sekali (menit ke-00)
+  push:
+    branches:
+      - main
+    paths:
+      - "scraper/**" # Jalan otomatis saat ada update sumber di scraper/
   workflow_dispatch: # Bisa dijalankan manual kapan saja dari tab Actions
 
 concurrency:

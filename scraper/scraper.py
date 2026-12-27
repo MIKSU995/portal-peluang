@@ -255,7 +255,7 @@ OFFICIAL_SOURCES = [
         ],
         "location": "Seluruh Indonesia (Mitra Industri)",
         "stipend_or_prize": "Sertifikat Kompetensi Industri & Pengalaman Kerja",
-        "source_url": "https://vokasi.kemdikbud.go.id/",
+        "source_url": "https://ayomagangvokasi.id/",
         "deadline": datetime(2027, 7, 31),
         "majors": [
             "SMK - Teknik Komputer dan Jaringan (TKJ)",
@@ -346,18 +346,20 @@ class EthicalScraperPipeline:
         return url
 
     def check_link_health(self, url: str) -> tuple[bool, str | None]:
-        """Memeriksa apakah tautan pendaftaran resmi masih aktif (tidak 404/410)."""
+        """Memeriksa apakah tautan pendaftaran resmi masih aktif dan domainnya dapat dijangkau."""
         if not url:
             return False, "Tautan kosong."
         try:
-            resp = self.client.head(url, timeout=6.0)
+            resp = self.client.head(url, timeout=8.0)
             if resp.status_code in (405, 501):
-                resp = self.client.get(url, timeout=6.0)
-            if resp.status_code in (404, 410):
-                return False, f"Tautan pendaftaran mengembalikan HTTP {resp.status_code} (tautan mati/ditutup)."
+                resp = self.client.get(url, timeout=8.0)
+            if resp.status_code in (404, 410) or resp.status_code >= 500:
+                return False, f"Tautan pendaftaran mengembalikan HTTP {resp.status_code} (tautan mati/bermasalah)."
             return True, None
+        except httpx.ConnectError:
+            return False, "Domain tidak dapat dijangkau (gagal DNS / koneksi)."
         except Exception as err:
-            logger.debug(f"Health check skipped/network timeout for {url}: {err}")
+            logger.debug(f"Health check timeout for {url}: {err}")
             return True, None
 
     def parse_custom_html(self, domain: str, soup: BeautifulSoup) -> dict:
@@ -513,8 +515,9 @@ class EthicalScraperPipeline:
                     headers={"X-Internal-Secret": settings.API_INTERNAL_SECRET},
                 )
 
-                if response.status_code == 201:
-                    logger.info(f"✅ Berhasil mengimpor [{item.trust_status}]: {item.title}")
+                if response.status_code in (200, 201):
+                    action_label = "Diperbarui" if response.status_code == 200 else "Berhasil mengimpor"
+                    logger.info(f"✅ {action_label} [{item.trust_status}]: {item.title}")
                     ingested_count += 1
                 elif response.status_code == 409:
                     logger.info(f"⏭️ Duplikasi terdeteksi (Dilewati): {item.title} [Hash: {content_hash[:8]}...]")
