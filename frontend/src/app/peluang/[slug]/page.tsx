@@ -25,6 +25,7 @@ import {
 import { WorkspaceShell } from '@/components/WorkspaceShell';
 import { AuthModal } from '@/components/AuthModal';
 import { LocationTrackerCard } from '@/components/LocationTrackerCard';
+import { OpportunityReviewsCard } from '@/components/OpportunityReviewsCard';
 import {
   TRACKER_STATUS_OPTIONS,
   TrackerStatus,
@@ -502,6 +503,8 @@ export default function OpportunityDetailPage() {
             </div>
           </div>
         )}
+
+        {opp && <OpportunityReviewsCard slug={opp.slug || slug} />}
       </div>
 
       {isAuthModalOpen && (

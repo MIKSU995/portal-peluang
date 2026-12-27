@@ -65,6 +65,7 @@ model User {
   notifications Notification[]
   applications  UserApplication[]
   reminders     DeadlineReminder[]
+  reviews       OpportunityReview[]
 
   @@index([email])
 }
@@ -110,6 +111,7 @@ model Opportunity {
   applications UserApplication[]
   teamPosts    TeamPost[]
   reminders    DeadlineReminder[]
+  reviews      OpportunityReview[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -227,4 +229,21 @@ model ScraperLog {
   status        String
   errorDetails  String?  @db.Text
   createdAt     DateTime @default(now())
+}
+
+model OpportunityReview {
+  id            String   @id @default(uuid())
+  opportunityId String
+  userId        String
+  rating        Int      @default(5)
+  stageReached  String?  @db.VarChar(80)
+  tips          String   @db.Text
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, opportunityId])
+  @@index([opportunityId])
 }

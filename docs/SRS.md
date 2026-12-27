@@ -66,9 +66,11 @@
 - **FR-04.2**: Pengguna dapat memasang pengingat cepat langsung dari detail peluang melalui tombol **"Ingatkan Deadline"**.
 - **FR-04.3**: Seluruh endpoint notifikasi (`GET /api/v1/notifications`, `PATCH /:id/read`, `PATCH /read-all`) wajib menyertakan `Authorization: Bearer <token>` dan melakukan sinkronisasi otomatis pengingat jatuh tempo serta bookmark H-3 (`reminderSync.service.ts`).
 
-### FR-05 — Pelacak Lamaran & Papan Cari Tim
+### FR-05 — Pelacak Lamaran, Papan Cari Tim & Kontribusi Komunitas
 - **FR-05.1**: Pelacak status lamaran (`/lamaran`) tersimpan per akun (`user.id`), otomatis di-reset saat logout, dan dilengkapi **Checklist Persiapan Berkas Interaktif** yang diambil dari persyaratan resmi peluang.
 - **FR-05.2**: Papan Cari Tim (`/tim`) memungkinkan mahasiswa membuat ajakan tim lomba/proyek (dengan preset role cepat) serta mencari rekan berdasarkan kompetisi, role (*Frontend, Backend, UI/UX, Data, Bisnis, Riset*), dan kata kunci.
+- **FR-05.3**: **Usul Peluang Resmi (`POST /api/v1/opportunities/submit`)**: Pengguna terautentikasi dapat mengusulkan peluang baru yang otomatis disaring anti-fishy dan masuk antrean `PENDING_REVIEW` / `FLAGGED_FISHY` di `/admin`.
+- **FR-05.4**: **Ulasan & Tips Seleksi (`GET/POST /api/v1/opportunities/:slug/reviews`)**: Pengguna dapat melihat rating rata-rata serta membagikan tips seleksi alumni/peserta pada halaman detail `/peluang/[slug]`.
 
 ### FR-06 — Panel Moderasi Admin (`/admin`)
 - **FR-06.1**: Hanya dapat diakses oleh pengguna dengan `role === 'ADMIN'` (`requireRole(['ADMIN'])`).

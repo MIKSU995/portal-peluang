@@ -22,11 +22,13 @@ import {
   BellPlus,
   SlidersHorizontal,
   ChevronDown,
+  PlusCircle,
 } from 'lucide-react';
 import { WorkspaceShell } from '@/components/WorkspaceShell';
 import { AuthModal } from '@/components/AuthModal';
 import { LocationTrackerCard } from '@/components/LocationTrackerCard';
 import { OpportunityModal } from '@/components/OpportunityModal';
+import { UsulPeluangModal } from '@/components/UsulPeluangModal';
 import {
   TRACKER_STATUS_OPTIONS,
   TrackerStatus,
@@ -94,6 +96,7 @@ function PeluangContent() {
   const [trackerSavedToast, setTrackerSavedToast] = useState(false);
   const [showAdvancedFilter, setShowAdvancedFilter] = useState(false);
   const [showTracker, setShowTracker] = useState(false);
+  const [isUsulOpen, setIsUsulOpen] = useState(false);
   const [remindingId, setRemindingId] = useState<string | null>(null);
   const [remindedIds, setRemindedIds] = useState<Record<string, boolean>>({});
 
@@ -314,6 +317,22 @@ function PeluangContent() {
                   showAdvancedFilter ? 'rotate-180' : ''
                 }`}
               />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (!token) {
+                  openAuthModal();
+                  return;
+                }
+                setIsUsulOpen(true);
+              }}
+              className="py-2 px-3 rounded-lg bg-[#161922] hover:bg-[#1D212D] border border-white/[0.08] text-xs font-medium text-amber-300 inline-flex items-center gap-1.5 flex-shrink-0"
+              title="Usulkan peluang resmi baru"
+            >
+              <PlusCircle className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Usul Peluang</span>
             </button>
 
             {(selectedCategory !== 'Semua' ||
@@ -811,6 +830,11 @@ function PeluangContent() {
           onFindTeam={(oppId) => router.push(`/tim?opportunityId=${encodeURIComponent(oppId)}`)}
         />
       )}
+
+      <UsulPeluangModal
+        isOpen={isUsulOpen}
+        onClose={() => setIsUsulOpen(false)}
+      />
 
       {isAuthModalOpen && (
         <AuthModal

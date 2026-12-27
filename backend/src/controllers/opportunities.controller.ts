@@ -730,3 +730,256 @@ export const deleteOpportunity = async (req: Request, res: Response) => {
     return res.status(500).json({ status: 'error', message: 'Gagal menghapus peluang' });
   }
 };
+
+const SHORTENER_HOSTS = new Set([
+  'bit.ly', 'tinyurl.com', 's.id', 'cutt.ly', 'rb.gy', 'is.gd',
+  'linktr.ee', 'goo.gl', 'shorturl.at', 'rebrand.ly', 'tiny.cc', 'ow.ly',
+]);
+const DIRECT_CHAT_HOSTS = new Set([
+  'wa.me', 'api.whatsapp.com', 'chat.whatsapp.com', 't.me', 'telegram.me',
+]);
+const FISHY_PHRASE_REGEX =
+  /\b(uang\s+jaminan|deposit|fee\s+admin|biaya\s+admin|nomor\s+rekening|rekening\s+pribadi|tanpa\s+seleksi\s+langsung\s+diterima)\b/i;
+
+function evaluateCommunitySubmissionTrust(
+  applyUrl: string,
+  title: string,
+  description: string
+): { trustStatus: TrustStatus; trustReason: string } {
+  const domain = extractDomain(applyUrl);
+  if (SHORTENER_HOSTS.has(domain)) {
+    return {
+      trustStatus: TrustStatus.FLAGGED_FISHY,
+      trustReason: 'Tautan memakai URL shortener yang menyembunyikan domain resmi.',
+    };
+  }
+  if (DIRECT_CHAT_HOSTS.has(domain)) {
+    return {
+      trustStatus: TrustStatus.FLAGGED_FISHY,
+      trustReason: 'Tautan mengarah ke chat pribadi, bukan portal resmi.',
+    };
+  }
+  if (FISHY_PHRASE_REGEX.test(`${title} ${description}`)) {
+    return {
+      trustStatus: TrustStatus.FLAGGED_FISHY,
+      trustReason: 'Terdeteksi pola kata berisiko (uang jaminan / biaya admin / transfer).',
+    };
+  }
+  return {
+    trustStatus: TrustStatus.PENDING_REVIEW,
+    trustReason: 'Usulan komunitas — menunggu verifikasi admin.',
+  };
+}
+
+// POST /api/v1/opportunities/submit (User terautentikasi: Usul peluang ke antrean moderasi Admin)
+export const submitCommunityOpportunity = async (req: Request, res: Response) => {
+  try {
+    const body = req.body ?? {};
+    const title = String(body.title || '').trim();
+    const organizer = String(body.organizer || '').trim();
+    const rawCategory = String(body.category || 'LOMBA').toUpperCase();
+    const category = (
+      VALID_CATEGORIES.has(rawCategory) ? rawCategory : 'LOMBA'
+    ) as OpportunityCategory;
+    const description = String(body.description || '').trim();
+    const location = String(body.location || 'Nasional').trim();
+    const stipendOrPrize = body.stipendOrPrize ? String(body.stipendOrPrize).trim() : null;
+    const officialApplyUrl = String(body.officialApplyUrl || body.sourceUrl || '').trim();
+    const deadline = new Date(body.deadline);
+    const targetEducation = normalizeTargetEducation(body.targetEducation);
+    const requirements = Array.isArray(body.requirements)
+      ? body.requirements.map((r: unknown) => String(r).trim()).filter(Boolean)
+      : [];
+
+    if (!title || !organizer || !description || !officialApplyUrl || isNaN(deadline.getTime())) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Judul, penyelenggara, deskripsi, link resmi, dan deadline wajib diisi.',
+      });
+    }
+
+    if (!isSafeHttpUrl(officialApplyUrl)) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Link pendaftaran harus berupa URL http:// atau https:// yang valid.',
+      });
+    }
+
+    const { trustStatus, trustReason } = evaluateCommunitySubmissionTrust(
+      officialApplyUrl,
+      title,
+      description
+    );
+
+    const contentHash = crypto
+      .createHash('sha256')
+      .update(`${title.toLowerCase()}|${organizer.toLowerCase()}`)
+      .digest('hex');
+
+    const duplicate = await prisma.opportunity.findFirst({
+      where: { OR: [{ contentHash }, { title, organizer }] },
+    });
+    if (duplicate) {
+      return res.status(409).json({
+        status: 'conflict',
+        message: 'Peluang dengan judul & penyelenggara tersebut sudah terdaftar.',
+      });
+    }
+
+    const generalMajor = await prisma.major.findUnique({
+      where: { name: 'Semua Jurusan (Multi-disiplin)' },
+      select: { id: true },
+    });
+
+    const uniqueSlug = `${slugify(title, { lower: true, strict: true }).slice(0, 140)}-${contentHash.slice(0, 6)}`;
+
+    const created = await prisma.opportunity.create({
+      data: {
+        title,
+        slug: uniqueSlug,
+        organizer,
+        category,
+        description,
+        requirements,
+        location,
+        stipendOrPrize,
+        sourceUrl: officialApplyUrl,
+        officialApplyUrl,
+        sourceDomain: extractDomain(officialApplyUrl),
+        contentHash,
+        deadline,
+        targetEducation,
+        isVerified: false,
+        trustStatus,
+        trustReason,
+        status: OpportunityStatus.ACTIVE,
+        ...(generalMajor
+          ? { majors: { create: [{ majorId: generalMajor.id }] } }
+          : {}),
+      },
+    });
+
+    return res.status(201).json({
+      status: 'success',
+      message: 'Usulan peluang berhasil dikirim dan masuk antrean tinjauan admin.',
+      data: created,
+    });
+  } catch (error) {
+    console.error('submitCommunityOpportunity error:', error);
+    return res.status(500).json({ status: 'error', message: 'Gagal mengirim usulan peluang' });
+  }
+};
+
+// GET /api/v1/opportunities/:slug/reviews
+export const getOpportunityReviews = async (req: Request, res: Response) => {
+  try {
+    const { slug } = req.params;
+    const opp = await prisma.opportunity.findFirst({
+      where: { OR: [{ slug }, { id: slug }] },
+      select: { id: true },
+    });
+    if (!opp) {
+      return res.status(404).json({ status: 'error', message: 'Peluang tidak ditemukan' });
+    }
+
+    const reviews = await prisma.opportunityReview.findMany({
+      where: { opportunityId: opp.id },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            university: true,
+            educationLevel: true,
+            avatarUrl: true,
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+
+    const totalReviews = reviews.length;
+    const averageRating =
+      totalReviews > 0
+        ? Number(
+            (reviews.reduce((sum, r) => sum + r.rating, 0) / totalReviews).toFixed(1)
+          )
+        : 0;
+
+    return res.status(200).json({
+      status: 'success',
+      data: reviews,
+      meta: { totalReviews, averageRating },
+    });
+  } catch (error) {
+    console.error('getOpportunityReviews error:', error);
+    return res.status(500).json({ status: 'error', message: 'Gagal memuat ulasan seleksi' });
+  }
+};
+
+// POST /api/v1/opportunities/:slug/reviews
+export const upsertOpportunityReview = async (req: Request, res: Response) => {
+  try {
+    const authUser = (req as any).user;
+    const userId = authUser?.id || authUser?.userId;
+    if (!userId) {
+      return res.status(401).json({ status: 'error', message: 'Unauthorized' });
+    }
+
+    const { slug } = req.params;
+    const opp = await prisma.opportunity.findFirst({
+      where: { OR: [{ slug }, { id: slug }] },
+      select: { id: true },
+    });
+    if (!opp) {
+      return res.status(404).json({ status: 'error', message: 'Peluang tidak ditemukan' });
+    }
+
+    const rawRating = Number(req.body?.rating);
+    const rating = Number.isFinite(rawRating)
+      ? Math.min(5, Math.max(1, Math.round(rawRating)))
+      : 5;
+    const tips = String(req.body?.tips || '').trim().slice(0, 1000);
+    const stageReached = req.body?.stageReached
+      ? String(req.body.stageReached).trim().slice(0, 80)
+      : null;
+
+    if (!tips) {
+      return res.status(400).json({ status: 'error', message: 'Tips atau pengalaman seleksi wajib diisi.' });
+    }
+
+    const review = await prisma.opportunityReview.upsert({
+      where: {
+        userId_opportunityId: {
+          userId,
+          opportunityId: opp.id,
+        },
+      },
+      update: { rating, stageReached, tips },
+      create: {
+        userId,
+        opportunityId: opp.id,
+        rating,
+        stageReached,
+        tips,
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            university: true,
+            educationLevel: true,
+            avatarUrl: true,
+          },
+        },
+      },
+    });
+
+    return res.status(201).json({ status: 'success', data: review });
+  } catch (error) {
+    console.error('upsertOpportunityReview error:', error);
+    return res.status(500).json({ status: 'error', message: 'Gagal menyimpan ulasan' });
+  }
+};

@@ -11,6 +11,9 @@ import {
   updateOpportunity,
   deleteOpportunity,
   ingestOpportunity,
+  submitCommunityOpportunity,
+  getOpportunityReviews,
+  upsertOpportunityReview,
 } from '../controllers/opportunities.controller';
 import { authenticateToken, requireRole } from '../middlewares/auth.middleware';
 import { verifyScraperSecret } from '../middlewares/scraperAuth';
@@ -74,10 +77,17 @@ router.post('/scraper-log', verifyScraperSecret, async (req: Request, res: Respo
   }
 });
 
+// Community Submission (Protected User)
+router.post('/submit', authenticateToken, submitCommunityOpportunity);
+
 // Protected Route: CRUD Admin
 router.post('/', authenticateToken, requireRole(['ADMIN']), createOpportunity);
 router.patch('/:id', authenticateToken, requireRole(['ADMIN']), updateOpportunity);
 router.delete('/:id', authenticateToken, requireRole(['ADMIN']), deleteOpportunity);
+
+// Reviews (Public Read, Protected Write)
+router.get('/:slug/reviews', getOpportunityReviews);
+router.post('/:slug/reviews', authenticateToken, upsertOpportunityReview);
 
 // Dynamic Route (selalu diletakkan paling bawah)
 router.get('/:slug', getOpportunityBySlug);
