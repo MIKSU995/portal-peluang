@@ -39,3 +39,11 @@ jobs:
         run: |
           cd scraper
           python scraper.py
+
+      - name: Dispatch Due Deadline Reminders & Emails
+        env:
+          API_INGEST_URL: ${{ secrets.API_INGEST_URL }}
+          API_INTERNAL_SECRET: ${{ secrets.API_INTERNAL_SECRET }}
+        run: |
+          DISPATCH_URL="${API_INGEST_URL%/opportunities/ingest}/reminders/dispatch-due"
+          curl -fsS -X POST "$DISPATCH_URL" -H "X-Internal-Secret: $API_INTERNAL_SECRET" || true

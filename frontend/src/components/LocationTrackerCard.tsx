@@ -12,10 +12,12 @@ import {
   Pencil,
 } from 'lucide-react';
 import {
+  API_BASE_URL,
   buildDestinationQuery,
   getGoogleMapsDirectionsUrl,
   getGoogleMapsSearchUrl,
 } from '@/lib/opportunities';
+import { useAuth } from '@/context/AuthContext';
 
 interface LocationTrackerCardProps {
   opportunityId: string;
@@ -30,6 +32,7 @@ export const LocationTrackerCard: React.FC<LocationTrackerCardProps> = ({
   location,
   compact = false,
 }) => {
+  const { token } = useAuth();
   const storageKey = `kesempatankita_dest_${opportunityId}`;
   const [expanded, setExpanded] = useState(!compact);
   const [customPin, setCustomPin] = useState('');
@@ -39,13 +42,30 @@ export const LocationTrackerCard: React.FC<LocationTrackerCardProps> = ({
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const saved = localStorage.getItem(storageKey) || '';
-    setCustomPin(saved);
-    setDraftPin(saved);
+    const syncPin = () => {
+      const saved = localStorage.getItem(storageKey) || '';
+      setCustomPin(saved);
+      setDraftPin(saved);
+    };
+    syncPin();
+    window.addEventListener('kesempatankita:pins-updated', syncPin);
+    return () => window.removeEventListener('kesempatankita:pins-updated', syncPin);
   }, [storageKey]);
 
   const destinationQuery = buildDestinationQuery(organizer, location, customPin);
   const isRemoteOnly = /online|remote/i.test(location) && !customPin;
+
+  const persistPinToCloud = (pinValue: string | null) => {
+    if (!token) return;
+    fetch(`${API_BASE_URL}/api/v1/bookmarks/pin`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ opportunityId, destinationPin: pinValue }),
+    }).catch(() => {});
+  };
 
   const handleSavePin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,6 +75,7 @@ export const LocationTrackerCard: React.FC<LocationTrackerCardProps> = ({
       if (trimmed) localStorage.setItem(storageKey, trimmed);
       else localStorage.removeItem(storageKey);
     }
+    persistPinToCloud(trimmed || null);
     setIsEditingPin(false);
   };
 
@@ -146,6 +167,7 @@ export const LocationTrackerCard: React.FC<LocationTrackerCardProps> = ({
                       if (typeof window !== 'undefined') {
                         localStorage.removeItem(storageKey);
                       }
+                      persistPinToCloud(null);
                       setIsEditingPin(false);
                     }}
                     className="px-2.5 py-2 rounded-lg bg-white/[0.06] text-zinc-300 text-xs"

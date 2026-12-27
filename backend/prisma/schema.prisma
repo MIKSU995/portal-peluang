@@ -136,6 +136,7 @@ model Bookmark {
   id                  String   @id @default(uuid())
   userId              String
   opportunityId       String
+  destinationPin      String?  @db.VarChar(255)
   hasNotifiedDeadline Boolean  @default(false)
   createdAt           DateTime @default(now())
 

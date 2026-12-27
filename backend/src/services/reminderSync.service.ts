@@ -1,5 +1,6 @@
 // backend/src/services/reminderSync.service.ts
 import { PrismaClient, OpportunityStatus, TrustStatus } from '@prisma/client';
+import { sendDeadlineReminderEmail } from './email.service';
 
 export const prisma = new PrismaClient();
 export const MAX_REMIND_HOURS = 720; // Maksimal 30 hari sebelum tenggat
@@ -53,6 +54,7 @@ async function syncDueCustomReminders(
     },
     include: {
       opportunity: { select: { id: true, title: true, slug: true } },
+      user: { select: { email: true, name: true } },
     },
     take: userId ? 100 : 200,
     orderBy: { dueAt: 'asc' },
@@ -82,6 +84,7 @@ async function syncDueCustomReminders(
     if (item.notes) parts.push(`Catatan: ${item.notes}`);
 
     try {
+      const linkUrl = item.opportunity ? safeOpportunityLink(item.opportunity.slug) : null;
       await prisma.notification.create({
         data: {
           userId: item.userId,
@@ -89,10 +92,20 @@ async function syncDueCustomReminders(
           title: notifTitle,
           message: parts.join(' '),
           opportunityId: item.opportunityId,
-          linkUrl: item.opportunity ? safeOpportunityLink(item.opportunity.slug) : null,
+          linkUrl,
         },
       });
       notified += 1;
+
+      if (item.user?.email) {
+        sendDeadlineReminderEmail({
+          to: item.user.email,
+          recipientName: item.user.name,
+          title: notifTitle,
+          message: parts.join(' '),
+          linkUrl: linkUrl || '/pengingat',
+        }).catch(() => {});
+      }
     } catch (err) {
       await prisma.deadlineReminder
         .update({ where: { id: item.id }, data: { isNotified: false } })
@@ -122,6 +135,7 @@ async function syncDueBookmarkDeadlines(
     },
     include: {
       opportunity: { select: { id: true, title: true, slug: true, deadline: true } },
+      user: { select: { email: true, name: true } },
     },
     take: userId ? 100 : 200,
   });
@@ -138,20 +152,32 @@ async function syncDueBookmarkDeadlines(
     const notifTitle = `Mendekati Deadline: ${bookmark.opportunity.title}`.slice(0, 191);
 
     try {
+      const linkUrl = safeOpportunityLink(bookmark.opportunity.slug);
+      const message = `Peluang yang kamu simpan akan segera ditutup. ${buildTimingLine(
+        bookmark.opportunity.deadline,
+        now
+      )}`;
       await prisma.notification.create({
         data: {
           userId: bookmark.userId,
           type: 'DEADLINE',
           title: notifTitle,
-          message: `Peluang yang kamu simpan akan segera ditutup. ${buildTimingLine(
-            bookmark.opportunity.deadline,
-            now
-          )}`,
+          message,
           opportunityId: bookmark.opportunityId,
-          linkUrl: safeOpportunityLink(bookmark.opportunity.slug),
+          linkUrl,
         },
       });
       notified += 1;
+
+      if (bookmark.user?.email) {
+        sendDeadlineReminderEmail({
+          to: bookmark.user.email,
+          recipientName: bookmark.user.name,
+          title: notifTitle,
+          message,
+          linkUrl,
+        }).catch(() => {});
+      }
     } catch (err) {
       await prisma.bookmark
         .update({ where: { id: bookmark.id }, data: { hasNotifiedDeadline: false } })

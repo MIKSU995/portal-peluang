@@ -42,6 +42,47 @@ export function usePortalData() {
     return () => window.removeEventListener('storage', syncBookmarks);
   }, []);
 
+  // Sync Bookmarks & Location Pins from TiDB Cloud when logged in
+  useEffect(() => {
+    if (!token || !user?.id) return;
+
+    let isMounted = true;
+    fetch(`${API_BASE_URL}/api/v1/bookmarks`, {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      cache: 'no-store',
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!isMounted || !Array.isArray(json?.data)) return;
+
+        const cloudBookmarks: OpportunityItem[] = [];
+        for (const row of json.data) {
+          if (row.opportunity) {
+            cloudBookmarks.push(mapBackendOpportunity(row.opportunity));
+          }
+          if (row.opportunityId && row.destinationPin) {
+            localStorage.setItem(
+              `kesempatankita_dest_${row.opportunityId}`,
+              String(row.destinationPin)
+            );
+          }
+        }
+
+        setBookmarkedList(cloudBookmarks);
+        localStorage.setItem('kesempatankita_bookmarks', JSON.stringify(cloudBookmarks));
+        window.dispatchEvent(new Event('storage'));
+        window.dispatchEvent(new Event('kesempatankita:pins-updated'));
+      })
+      .catch(() => {});
+
+    return () => {
+      isMounted = false;
+    };
+  }, [token, user?.id]);
+
   // Sync per-account Applications (resets to {} when logged out)
   useEffect(() => {
     if (!user?.id) {
