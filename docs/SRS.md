@@ -54,7 +54,7 @@
 ### FR-03 — Scraper Otomatis Per Jam & Filter Anti-Fishy (`scraper/`)
 - **FR-03.1**: GitHub Actions (`daily-scraper.yml`) menjalankan `scraper.py` otomatis **setiap 1 jam sekali** (`cron: "0 * * * *"`) dengan *concurrency lock* dan mendukung eksekusi manual (`workflow_dispatch`).
 - **FR-03.2**: Scraper mematuhi `robots.txt`, membersihkan parameter tracking iklan (`clean_official_url`), melakukan sanitasi HTML (`sanitize_html`), dan mencegah duplikasi dengan `contentHash`.
-- **FR-03.3**: Modul `assess_trust_status` di `sanitizer.py` menilai setiap peluang:
+- **FR-03.3**: Modul `assess_trust_status` di `sanitizer.py` menilai setiap peluang dan `check_link_health` di `scraper.py` memeriksa kesehatan tautan resmi (`404`/`410` otomatis masuk `PENDING_REVIEW` agar tidak tampil terverifikasi dengan link mati):
   - **FLAGGED_FISHY**: URL shortener (`bit.ly`, `s.id`, `tinyurl.com`, dll.), chat langsung (`wa.me`, `t.me`), URL dengan `@` spoofing, atau indikasi penipuan (uang jaminan, deposit, biaya admin, transfer rekening pribadi, klaim tanpa seleksi).
   - **VERIFIED**: Domain resmi terpercaya (`.go.id`, `.ac.id`, `.edu`, atau `TRUSTED_OFFICIAL_DOMAINS`) dengan protokol `https://` dan bebas red flag.
   - **PENDING_REVIEW**: Domain non-allowlist atau `http://` atau lomba yang menyebut biaya pendaftaran wajar untuk ditinjau admin.

@@ -185,6 +185,124 @@ OFFICIAL_SOURCES = [
         "deadline": datetime(2027, 3, 31),
         "majors": ["Teknik Informatika / Ilmu Komputer", "Sistem Informasi"],
     },
+    # --- SUMBER RESMI KHUSUS SMA / MA & SMK ---
+    {
+        "title": "Olimpiade Sains Nasional (OSN) & O2SN Jenjang SMA/MA 2027",
+        "organizer": "Pusat Prestasi Nasional (Kemendikdasmen RI)",
+        "category": "LOMBA",
+        "target_education": "SMA",
+        "fallback_desc": "Ruang informasi kompetisi sains dan talenta nasional jenjang SMA/MA tingkat kabupaten, provinsi, hingga nasional yang diselenggarakan resmi oleh Pusat Prestasi Nasional.",
+        "requirements": [
+            "Siswa aktif SMA/MA terdaftar di Dapodik/EMIS",
+            "Mengikuti seleksi berjenjang dari tingkat sekolah, kabupaten/kota, hingga nasional",
+            "Mendapat surat rekomendasi resmi dari kepala sekolah asal",
+        ],
+        "location": "Nasional (Seleksi Berjenjang)",
+        "stipend_or_prize": "Medali Nasional Puspresnas & Pembinaan Talenta",
+        "source_url": "https://pusatprestasinasional.kemendikdasmen.go.id/",
+        "deadline": datetime(2027, 4, 30),
+        "majors": ["SMA - MIPA / IPA", "SMA - IPS / Sosial", "SMA - Umum / Kurikulum Merdeka"],
+    },
+    {
+        "title": "Lomba Kompetensi Siswa (LKS) SMK Tingkat Nasional 2027",
+        "organizer": "Pusat Prestasi Nasional (Kemendikdasmen RI)",
+        "category": "LOMBA",
+        "target_education": "SMK",
+        "fallback_desc": "Ajang kompetisi keahlian kejuruan tahunan resmi bagi siswa SMK se-Indonesia untuk menguji kompetensi teknis berstandar industri nasional dan internasional.",
+        "requirements": [
+            "Siswa aktif SMK terdaftar di Dapodik sesuai bidang lomba",
+            "Lolos seleksi tingkat sekolah dan provinsi",
+            "Didampingi guru pembimbing resmi dari SMK asal",
+        ],
+        "location": "Nasional (Luring & Praktik Industri)",
+        "stipend_or_prize": "Medali LKS Nasional & Peluang Rekrutmen Industri",
+        "source_url": "https://pusatprestasinasional.kemendikdasmen.go.id/",
+        "deadline": datetime(2027, 5, 15),
+        "majors": [
+            "SMK - Teknik Komputer dan Jaringan (TKJ)",
+            "SMK - Rekayasa Perangkat Lunak (RPL / PPLG)",
+            "SMK - Desain Komunikasi Visual (DKV / Multimedia)",
+            "SMK - Teknik Otomotif / TKR",
+        ],
+    },
+    {
+        "title": "Informasi KIP Kuliah Merdeka 2027 (Lulusan SMA/SMK/Sederajat)",
+        "organizer": "Kemdiktisaintek RI",
+        "category": "BEASISWA",
+        "target_education": "SMA",
+        "fallback_desc": "Portal informasi resmi Kartu Indonesia Pintar (KIP) Kuliah bagi siswa kelas 12 dan lulusan SMA/SMK/MA sederajat yang akan melanjutkan studi ke perguruan tinggi melalui SNBP, SNBT, atau jalur mandiri.",
+        "requirements": [
+            "Siswa SMA/SMK/MA lulusan tahun berjalan atau maksimal 2 tahun sebelumnya",
+            "Memiliki NISN, NPSN, dan NIK yang valid di sistem Dapodik/Dukcapil",
+            "Memenuhi kriteria ekonomi atau memiliki KIP/terdaftar DTKS",
+        ],
+        "location": "Seluruh Indonesia (PTN & PTS Terakreditasi)",
+        "stipend_or_prize": "Bebas Biaya Kuliah + Bantuan Biaya Hidup Bulanan",
+        "source_url": "https://kip-kuliah.kemdiktisaintek.go.id/",
+        "deadline": datetime(2027, 6, 30),
+        "majors": ["Semua Jurusan (Multi-disiplin)"],
+    },
+    {
+        "title": "Portal Magang & PKL Industri Vokasi (Kemendikdasmen / Vokasi) 2027",
+        "organizer": "Direktorat Jenderal Pendidikan Vokasi",
+        "category": "MAGANG",
+        "target_education": "SMK",
+        "fallback_desc": "Ruang informasi program Praktik Kerja Lapangan (PKL) dan pemagangan industri terstruktur bagi siswa SMK melalui kemitraan Dunia Usaha dan Dunia Industri (DUDI).",
+        "requirements": [
+            "Siswa aktif SMK kelas XI atau XII sesuai program keahlian",
+            "Mendapat surat pengantar PKL resmi dari pihak sekolah",
+            "Mematuhi standar keselamatan kerja dan tata tertib mitra industri",
+        ],
+        "location": "Seluruh Indonesia (Mitra Industri)",
+        "stipend_or_prize": "Sertifikat Kompetensi Industri & Pengalaman Kerja",
+        "source_url": "https://vokasi.kemdikbud.go.id/",
+        "deadline": datetime(2027, 7, 31),
+        "majors": [
+            "SMK - Teknik Komputer dan Jaringan (TKJ)",
+            "SMK - Rekayasa Perangkat Lunak (RPL / PPLG)",
+            "SMK - Akuntansi dan Keuangan Lembaga (AKL)",
+            "SMK - Manajemen Perkantoran (OTKP / MPLB)",
+        ],
+    },
+    {
+        "title": "Pemagangan Dalam Negeri & Sertifikasi Kerja Kemnaker 2027",
+        "organizer": "Kementerian Ketenagakerjaan RI (Kemnaker)",
+        "category": "MAGANG",
+        "target_education": "SMK",
+        "fallback_desc": "Informasi program pemagangan nasional resmi Kementerian Ketenagakerjaan bagi lulusan SMK/SMA dan pencari kerja muda guna meningkatkan kesiapan kerja di perusahaan mitra.",
+        "requirements": [
+            "Lulusan SMK/SMA atau pencari kerja usia produktif dengan akun SIAPkerja",
+            "Memiliki KTP dan ijazah/surat keterangan lulus yang sah",
+            "Bersedia mengikuti pembinaan dan evaluasi pemagangan hingga selesai",
+        ],
+        "location": "Nasional (Perusahaan Mitra Kemnaker)",
+        "stipend_or_prize": "Uang Saku Pemagangan + Sertifikat Resmi",
+        "source_url": "https://www.kemnaker.go.id/",
+        "deadline": datetime(2027, 8, 31),
+        "majors": ["Semua Jurusan (Multi-disiplin)"],
+    },
+    {
+        "title": "Beasiswa Program Pendidikan BCA (PPBP & PPTI) Lulusan SMA/SMK 2027",
+        "organizer": "PT Bank Central Asia Tbk (BCA)",
+        "category": "BEASISWA",
+        "target_education": "SMA",
+        "fallback_desc": "Program beasiswa pendidikan penuh 2,5 tahun bagi lulusan SMA/SMK berprestasi di bidang Bisnis/Perbankan (PPBP) dan Teknik Informatika (PPTI) dengan peluang karir di BCA.",
+        "requirements": [
+            "Siswa kelas XII atau lulusan SMA/SMK berusia maksimal 19 tahun",
+            "Nilai rata-rata rapor SMA/SMK memenuhi standar minimal seleksi",
+            "Lolos seleksi administrasi, psikotes, dan wawancara resmi BCA",
+        ],
+        "location": "Sentul (BCA Learning Institute)",
+        "stipend_or_prize": "Beasiswa Penuh + Uang Saku Bulanan + Asrama",
+        "source_url": "https://karir.bca.co.id/beasiswa-bca",
+        "deadline": datetime(2027, 9, 15),
+        "majors": [
+            "SMA - MIPA / IPA",
+            "SMA - IPS / Sosial",
+            "SMK - Rekayasa Perangkat Lunak (RPL / PPLG)",
+            "SMK - Akuntansi dan Keuangan Lembaga (AKL)",
+        ],
+    },
 ]
 
 
@@ -226,6 +344,21 @@ class EthicalScraperPipeline:
         except Exception:
             pass
         return url
+
+    def check_link_health(self, url: str) -> tuple[bool, str | None]:
+        """Memeriksa apakah tautan pendaftaran resmi masih aktif (tidak 404/410)."""
+        if not url:
+            return False, "Tautan kosong."
+        try:
+            resp = self.client.head(url, timeout=6.0)
+            if resp.status_code in (405, 501):
+                resp = self.client.get(url, timeout=6.0)
+            if resp.status_code in (404, 410):
+                return False, f"Tautan pendaftaran mengembalikan HTTP {resp.status_code} (tautan mati/ditutup)."
+            return True, None
+        except Exception as err:
+            logger.debug(f"Health check skipped/network timeout for {url}: {err}")
+            return True, None
 
     def parse_custom_html(self, domain: str, soup: BeautifulSoup) -> dict:
         """Parser HTML spesifik per domain target. Kembalikan dict berisi 'description' atau 'deadline' jika ditemukan."""
@@ -300,12 +433,13 @@ class EthicalScraperPipeline:
             logger.debug(f"Lewati pengiriman ScraperLog (endpoint belum aktif): {e}")
 
     def process_and_ingest(self):
-        """Pipeline utama: Clean URL -> Live Verify -> Sanitize -> Trust Check -> Deduplication -> Ingest"""
+        """Pipeline utama: Clean URL -> Live Verify -> Link Health -> Sanitize -> Trust Check -> Deduplication -> Ingest"""
         logger.info(f"Memulai scraping dari {len(OFFICIAL_SOURCES)} sumber resmi terpercaya...")
 
         ingested_count = 0
         skipped_count = 0
         flagged_count = 0
+        broken_links_count = 0
         error_count = 0
         now_utc = datetime.now(timezone.utc)
 
@@ -336,6 +470,14 @@ class EthicalScraperPipeline:
                     official_apply_url=cleaned_apply_url,
                     category=raw["category"],
                 )
+
+                link_healthy, broken_reason = self.check_link_health(cleaned_apply_url)
+                if not link_healthy:
+                    broken_links_count += 1
+                    trust_status = "PENDING_REVIEW"
+                    trust_reason = broken_reason
+                    is_verified = False
+                    logger.warning(f"🔗 Link bermasalah ({broken_reason}): {raw['title']}")
 
                 if trust_status == "FLAGGED_FISHY":
                     flagged_count += 1
@@ -385,7 +527,10 @@ class EthicalScraperPipeline:
                 logger.error(f"❌ Kesalahan pemrosesan item: {e}")
                 error_count += 1
 
-        summary = f"Masuk: {ingested_count}, Duplikat Dilewati: {skipped_count}, Flagged: {flagged_count}"
+        summary = (
+            f"Masuk: {ingested_count}, Duplikat Dilewati: {skipped_count}, "
+            f"Flagged: {flagged_count}, Link Bermasalah: {broken_links_count}"
+        )
         logger.info(f"🏁 Pipeline Scraper Selesai. {summary}")
         self.report_scraper_log(
             status="SUCCESS" if error_count == 0 else "FAILED",
