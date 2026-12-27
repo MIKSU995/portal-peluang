@@ -139,7 +139,12 @@ function PeluangContent() {
         }
         if (selectedLevel !== 'ALL') {
           const oppLevel = item.targetEducation || 'KULIAH';
-          if (oppLevel !== 'ALL' && oppLevel !== selectedLevel) return false;
+          const supportsBothSmaSmk =
+            (selectedLevel === 'SMA' || selectedLevel === 'SMK') &&
+            /sma\s*\/\s*smk/i.test(item.title);
+          if (oppLevel !== 'ALL' && oppLevel !== selectedLevel && !supportsBothSmaSmk) {
+            return false;
+          }
         }
         if (selectedMajorId !== 'ALL' && item.majors && item.majors.length > 0) {
           const matchesMajor = item.majors.some(

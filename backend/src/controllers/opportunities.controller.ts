@@ -399,6 +399,7 @@ export const ingestOpportunity = async (req: Request, res: Response) => {
       const needsSync =
         existing.sourceUrl !== sourceUrl ||
         existing.officialApplyUrl !== officialApplyUrl ||
+        existing.targetEducation !== targetEducation ||
         existing.trustStatus !== trustStatus ||
         existing.trustReason !== trustReason ||
         existing.deadline.getTime() !== deadline.getTime();
