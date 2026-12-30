@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import Navbar from '@/components/Navbar';
 import { AuthProvider } from '@/context/AuthContext';
+import { MaintenanceBanner } from '@/components/MaintenanceBanner';
 import './globals.css';
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -35,6 +36,7 @@ export default function RootLayout({
   return (
     <html lang="id" className={`dark ${plusJakarta.variable} ${jetbrainsMono.variable}`}>
       <body className="font-sans bg-[#0C0D12] text-zinc-100 antialiased min-h-screen flex flex-col selection:bg-amber-400/20 selection:text-amber-300">
+        <MaintenanceBanner />
         <AuthProvider>
           <Navbar />
           <main className="flex-1">{children}</main>
