@@ -10,6 +10,7 @@ import teamsRoutes from './routes/teams.routes';
 import applicationsRoutes from './routes/applications.routes';
 import notificationsRoutes from './routes/notifications.routes';
 import remindersRoutes from './routes/reminders.routes';
+import assistantRoutes from './routes/assistant.routes';
 
 // Import Jobs / Cron Tasks
 import { initReminderCron } from './jobs/reminder.job';
@@ -71,6 +72,7 @@ app.use('/api/v1/teams', teamsRoutes);
 app.use('/api/v1/applications', applicationsRoutes);
 app.use('/api/v1/notifications', notificationsRoutes);
 app.use('/api/v1/reminders', remindersRoutes);
+app.use('/api/v1/assistant', assistantRoutes);
 
 // Fallback Route Handler (404)
 app.use((req: Request, res: Response) => {

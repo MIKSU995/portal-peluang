@@ -76,6 +76,11 @@
 - **FR-06.1**: Hanya dapat diakses oleh pengguna dengan `role === 'ADMIN'` (`requireRole(['ADMIN'])`).
 - **FR-06.2**: Menampilkan ringkasan status (`VERIFIED`, `PENDING_REVIEW`, `FLAGGED_FISHY`), status eksekusi scraper terakhir (`GET /api/v1/opportunities/scraper-status`), serta aksi moderasi: verifikasi, tandai fishy + alasan (`trustReason`), edit `officialApplyUrl` & `targetEducation` (`PATCH /api/v1/opportunities/:id`), arsipkan, atau hapus permanen (`DELETE /api/v1/opportunities/:id`).
 
+### FR-07 — AI Chatbot Anti-Scam & Verifikasi Lokasi (`/api/v1/assistant`)
+- **FR-07.1**: `POST /api/v1/assistant/verify-link` memvalidasi keamanan tautan (HTTPS, domain resmi, deteksi URL shortener, chat pribadi, pola penipuan, HTTP status live, serta pencocokan katalog terverifikasi) dan mengembalikan status `AMAN`, `PERLU_WASPADA`, atau `INDIKASI_SCAM`.
+- **FR-07.2**: `POST /api/v1/assistant/verify-location` memvalidasi lokasi offline melalui geocoding peta publik (OpenStreetMap Nominatim) dan mengembalikan status `TERVERIFIKASI_DI_PETA`, `ONLINE_PROGRAM`, atau `PERLU_KONFIRMASI_ALAMAT`.
+- **FR-07.3**: `POST /api/v1/assistant/chat` menggabungkan hasil verifikasi live di atas dengan dukungan opsional `GEMINI_API_KEY` (dengan fallback deterministik agar bebas halusinasi).
+
 ---
 
 ## 4. Kebutuhan Non-Fungsional (Non-Functional Requirements)
