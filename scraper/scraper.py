@@ -303,6 +303,140 @@ OFFICIAL_SOURCES = [
             "SMK - Akuntansi dan Keuangan Lembaga (AKL)",
         ],
     },
+    # --- PERUSAHAAN & KORPORAT RESMI YANG AKTIF MEMBUKA PENDAFTARAN ---
+    {
+        "title": "Peluang Magang & Early Career tiket.com 2027",
+        "organizer": "PT Global Tiket Network (tiket.com)",
+        "category": "MAGANG",
+        "target_education": "KULIAH",
+        "fallback_desc": "Program magang dan karir awal resmi di ekosistem teknologi tiket.com untuk mahasiswa tingkat akhir dan lulusan baru di bidang Engineering, Product, Data, Design, serta Business.",
+        "requirements": [
+            "Mahasiswa aktif S1/D4 atau fresh graduate dari jurusan terkait",
+            "Memiliki portofolio proyek atau dasar kuat sesuai posisi yang dilamar",
+            "Melamar langsung melalui portal karir resmi tiket.com",
+        ],
+        "location": "Jakarta (Hybrid)",
+        "stipend_or_prize": "Uang Saku Kompetitif + Pengalaman Tech Industry",
+        "source_url": "https://careers.tiket.com/",
+        "deadline": datetime(2027, 6, 30),
+        "majors": [
+            "Teknik Informatika / Ilmu Komputer",
+            "Sistem Informasi",
+            "Desain Komunikasi Visual (DKV)",
+            "Manajemen & Bisnis",
+        ],
+    },
+    {
+        "title": "Program Karir & Magang Telkom Indonesia (Digistar) 2027",
+        "organizer": "PT Telkom Indonesia (Persero) Tbk",
+        "category": "MAGANG",
+        "target_education": "KULIAH",
+        "fallback_desc": "Portal resmi rekrutmen dan pemagangan talenta digital Telkom Indonesia untuk mahasiswa dan lulusan baru di bidang Software Engineering, Cyber Security, Data Science, dan Digital Business.",
+        "requirements": [
+            "Mahasiswa aktif D3/D4/S1 atau fresh graduate sesuai kualifikasi formasi",
+            "Memiliki minat kuat di bidang telekomunikasi dan teknologi digital",
+            "Mengikuti seluruh tahapan seleksi resmi di portal Telkom Careers",
+        ],
+        "location": "Jakarta & Bandung (Hybrid / On-site)",
+        "stipend_or_prize": "Sertifikat Resmi BUMN + Uang Saku",
+        "source_url": "https://careers.telkom.co.id/",
+        "deadline": datetime(2027, 7, 15),
+        "majors": [
+            "Teknik Informatika / Ilmu Komputer",
+            "Sistem Informasi",
+            "Teknik Elektro & Robotika",
+            "Manajemen & Bisnis",
+        ],
+    },
+    {
+        "title": "Shopee Apprentice & Early Career Program Indonesia 2027",
+        "organizer": "Shopee Indonesia (Sea Group)",
+        "category": "MAGANG",
+        "target_education": "KULIAH",
+        "fallback_desc": "Kesempatan magang dan program karir awal resmi di Shopee Indonesia untuk mahasiswa dan lulusan baru bidang Engineering, Data Analytics, Operations, Marketing, dan Product.",
+        "requirements": [
+            "Mahasiswa aktif S1/D4 atau lulusan baru dengan kemampuan analitis baik",
+            "Siap bekerja kolaboratif di lingkungan e-commerce & teknologi",
+            "Pendaftaran dilakukan langsung pada portal resmi Shopee Careers",
+        ],
+        "location": "Jakarta Selatan",
+        "stipend_or_prize": "Uang Saku Kompetitif + Mentoring Tim Shopee",
+        "source_url": "https://careers.shopee.co.id/",
+        "deadline": datetime(2027, 7, 31),
+        "majors": [
+            "Teknik Informatika / Ilmu Komputer",
+            "Sistem Informasi",
+            "Sains Data / Statistika",
+            "Manajemen & Bisnis",
+        ],
+    },
+    {
+        "title": "Bank Mandiri Early Career & Internship Program 2027",
+        "organizer": "PT Bank Mandiri (Persero) Tbk",
+        "category": "MAGANG",
+        "target_education": "KULIAH",
+        "fallback_desc": "Portal karir resmi Bank Mandiri untuk program Officer Development Program (ODP), magang mahasiswa, dan posisi profesional di sektor perbankan serta teknologi finansial.",
+        "requirements": [
+            "Mahasiswa tingkat akhir atau lulusan S1/S2 dengan IPK sesuai ketentuan",
+            "Memiliki integritas tinggi serta kemampuan komunikasi yang baik",
+            "Pendaftaran hanya melalui situs resmi Bank Mandiri Karir",
+        ],
+        "location": "Jakarta & Seluruh Indonesia",
+        "stipend_or_prize": "Uang Saku / Remunerasi Kompetitif + Sertifikat Resmi",
+        "source_url": "https://www.bankmandiri.co.id/karir",
+        "deadline": datetime(2027, 8, 31),
+        "majors": [
+            "Akuntansi & Keuangan",
+            "Manajemen & Bisnis",
+            "Teknik Informatika / Ilmu Komputer",
+            "Sistem Informasi",
+        ],
+    },
+    {
+        "title": "Traveloka Early Careers & Tech Internship 2027",
+        "organizer": "PT Trinusa Travelindo (Traveloka)",
+        "category": "MAGANG",
+        "target_education": "KULIAH",
+        "fallback_desc": "Program magang dan karir awal resmi di Traveloka untuk talenta muda di bidang Software Engineering, Product Management, Data, dan Business.",
+        "requirements": [
+            "Mahasiswa aktif S1/D4 atau fresh graduate jurusan terkait",
+            "Mampu berkomunikasi dalam bahasa Inggris secara profesional",
+            "Melamar langsung melalui portal resmi Traveloka Careers",
+        ],
+        "location": "Tangerang / Jakarta (Hybrid)",
+        "stipend_or_prize": "Uang Saku Kompetitif + Pengalaman Industri Travel-Tech",
+        "source_url": "https://www.traveloka.com/en-id/careers",
+        "deadline": datetime(2027, 8, 15),
+        "majors": [
+            "Teknik Informatika / Ilmu Komputer",
+            "Sistem Informasi",
+            "Desain Komunikasi Visual (DKV)",
+            "Manajemen & Bisnis",
+        ],
+    },
+    {
+        "title": "Program Kampus Merdeka & Magang Bank Indonesia (BI) 2027",
+        "organizer": "Bank Indonesia",
+        "category": "MAGANG",
+        "target_education": "KULIAH",
+        "fallback_desc": "Ruang informasi resmi program magang dan rekrutmen PCPM Bank Indonesia bagi mahasiswa aktif dan lulusan berprestasi yang ingin berkontribusi di bank sentral.",
+        "requirements": [
+            "Mahasiswa aktif S1 atau lulusan S1/S2 sesuai program yang dibuka",
+            "Memenuhi persyaratan IPK minimal dan rekam jejak akademik baik",
+            "Mengikuti seleksi resmi melalui portal Bank Indonesia",
+        ],
+        "location": "Jakarta & Kantor Perwakilan BI",
+        "stipend_or_prize": "Uang Saku Resmi + Pengalaman Kebanksentralan",
+        "source_url": "https://www.bi.go.id/id/karier/Default.aspx",
+        "deadline": datetime(2027, 9, 30),
+        "majors": [
+            "Ekonomi Pembangunan & Perpajakan",
+            "Akuntansi & Keuangan",
+            "Manajemen & Bisnis",
+            "Hukum",
+            "Teknik Informatika / Ilmu Komputer",
+        ],
+    },
 ]
 
 
@@ -346,15 +480,23 @@ class EthicalScraperPipeline:
         return url
 
     def check_link_health(self, url: str) -> tuple[bool, str | None]:
-        """Memeriksa apakah tautan pendaftaran resmi masih aktif dan domainnya dapat dijangkau."""
+        """Memeriksa apakah tautan pendaftaran resmi masih aktif, dapat dijangkau, dan bukan halaman penutupan."""
         if not url:
             return False, "Tautan kosong."
         try:
-            resp = self.client.head(url, timeout=8.0)
-            if resp.status_code in (405, 501):
-                resp = self.client.get(url, timeout=8.0)
+            resp = self.client.get(url, timeout=8.0)
             if resp.status_code in (404, 410) or resp.status_code >= 500:
                 return False, f"Tautan pendaftaran mengembalikan HTTP {resp.status_code} (tautan mati/bermasalah)."
+            lowered = resp.text[:30000].lower()
+            closed_markers = (
+                "pendaftaran telah ditutup",
+                "lowongan sudah ditutup",
+                "recruitment is currently closed",
+                "no open positions available",
+            )
+            for marker in closed_markers:
+                if marker in lowered:
+                    return False, f"Halaman resmi menandakan pendaftaran sedang ditutup ({marker})."
             return True, None
         except httpx.ConnectError:
             return False, "Domain tidak dapat dijangkau (gagal DNS / koneksi)."

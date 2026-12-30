@@ -29,6 +29,9 @@ HIGH_RISK_PATTERNS = [
     (r"\btanpa\s+seleksi\s+langsung\s+diterima\b", "Klaim tidak wajar (tanpa seleksi langsung diterima)"),
     (r"\bchat\s+whatsapp\s+untuk\s+(?:bayar|transfer)\b", "Mengarahkan pembayaran lewat WhatsApp"),
     (r"\bkirim\s+ktp\s+(?:lewat|via)\s+whatsapp\b", "Meminta dokumen sensitif via WhatsApp"),
+    (r"\bgaji\s+jutaan\s+tanpa\s+pengalaman\b|\bkerja\s+santai\s+dari\s+rumah\b", "Klaim lowongan tidak realistis / clickbait"),
+    (r"\bbiaya\s+(?:seragam|training|materai|akomodasi)\b", "Meminta biaya seragam/training dari pelamar"),
+    (r"\bkomisi\s+per\s+rekrut\b|\bajak\s+teman\s+dapat\s+komisi\b", "Indikasi skema rekrutmen berjenjang (MLM)"),
 ]
 
 # Pola biaya pendaftaran: FLAGGED_FISHY untuk magang/beasiswa/MBKM, PENDING_REVIEW untuk lomba/kompetisi

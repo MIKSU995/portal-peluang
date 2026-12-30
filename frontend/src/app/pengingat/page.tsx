@@ -100,6 +100,17 @@ export default function PengingatPage() {
 
   const fetchReminders = useCallback(async () => {
     if (!token) return;
+    const cacheKey = user?.id ? `kesempatankita_reminders_${user.id}` : null;
+    if (cacheKey && typeFilter === 'ALL' && statusFilter === 'all' && typeof window !== 'undefined') {
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed?.data)) setReminders(parsed.data);
+          if (parsed?.summary) setSummary(parsed.summary);
+        } catch {}
+      }
+    }
     setLoading(true);
     try {
       const params = new URLSearchParams();
@@ -117,16 +128,23 @@ export default function PengingatPage() {
       });
       if (!res.ok) throw new Error('Gagal memuat daftar pengingat');
       const json = await res.json();
-      setReminders(Array.isArray(json?.data) ? json.data : []);
+      const list = Array.isArray(json?.data) ? json.data : [];
+      setReminders(list);
       if (json?.meta?.summary) {
         setSummary(json.meta.summary);
+      }
+      if (cacheKey && typeFilter === 'ALL' && statusFilter === 'all' && typeof window !== 'undefined') {
+        localStorage.setItem(
+          cacheKey,
+          JSON.stringify({ data: list, summary: json?.meta?.summary || null })
+        );
       }
     } catch (err: any) {
       setErrorMsg(err.message || 'Gagal memuat pengingat.');
     } finally {
       setLoading(false);
     }
-  }, [token, typeFilter, statusFilter]);
+  }, [token, user?.id, typeFilter, statusFilter]);
 
   useEffect(() => {
     if (token) {

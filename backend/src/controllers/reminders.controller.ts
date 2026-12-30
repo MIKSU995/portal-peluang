@@ -59,19 +59,22 @@ export const getReminders = async (req: AuthenticatedRequest, res: Response) => 
       }
     }
 
-    const [reminders, allForSummary] = await Promise.all([
-      prisma.deadlineReminder.findMany({
-        where,
-        orderBy: [{ isCompleted: 'asc' }, { dueAt: 'asc' }],
-        include: {
-          opportunity: { select: opportunitySummarySelect },
-        },
-      }),
-      prisma.deadlineReminder.findMany({
-        where: { userId },
-        select: { dueAt: true, isCompleted: true },
-      }),
-    ]);
+    const isUnfiltered = !type && completed === undefined && upcomingDays === undefined;
+
+    const reminders = await prisma.deadlineReminder.findMany({
+      where,
+      orderBy: [{ isCompleted: 'asc' }, { dueAt: 'asc' }],
+      include: {
+        opportunity: { select: opportunitySummarySelect },
+      },
+    });
+
+    const allForSummary = isUnfiltered
+      ? reminders
+      : await prisma.deadlineReminder.findMany({
+          where: { userId },
+          select: { dueAt: true, isCompleted: true },
+        });
 
     const nowMs = Date.now();
     const in24hMs = nowMs + 24 * 60 * 60 * 1000;

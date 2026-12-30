@@ -45,6 +45,12 @@ class ScraperSettings(BaseSettings):
         "mitrasdudi.kemdikbud.go.id",
         "kemnaker.go.id",
         "karir.bca.co.id",
+        "careers.tiket.com",
+        "tiket.com",
+        "careers.telkom.co.id",
+        "careers.shopee.co.id",
+        "traveloka.com",
+        "bi.go.id",
     ]
 
 

@@ -1,10 +1,13 @@
 // backend/src/services/reminderSync.service.ts
-import { PrismaClient, OpportunityStatus, TrustStatus } from '@prisma/client';
+import { OpportunityStatus, TrustStatus } from '@prisma/client';
+import { prisma } from '../lib/prisma';
 import { sendDeadlineReminderEmail } from './email.service';
 
-export const prisma = new PrismaClient();
+export { prisma };
 export const MAX_REMIND_HOURS = 720; // Maksimal 30 hari sebelum tenggat
 const BOOKMARK_WINDOW_MS = 3 * 24 * 60 * 60 * 1000; // H-3
+const SYNC_COOLDOWN_MS = 15_000;
+const recentUserSyncAt = new Map<string, number>();
 
 function formatWib(date: Date): string {
   return `${new Intl.DateTimeFormat('id-ID', {
@@ -190,6 +193,21 @@ async function syncDueBookmarkDeadlines(
 }
 
 async function runSync(userId?: string) {
+  if (userId) {
+    const now = Date.now();
+    const last = recentUserSyncAt.get(userId) || 0;
+    if (now - last < SYNC_COOLDOWN_MS) {
+      return {
+        scanned: 0,
+        notified: 0,
+        reminders: { scanned: 0, notified: 0 },
+        bookmarks: { scanned: 0, notified: 0 },
+        cached: true,
+      };
+    }
+    recentUserSyncAt.set(userId, now);
+  }
+
   const [reminders, bookmarks] = await Promise.all([
     syncDueCustomReminders(userId),
     syncDueBookmarkDeadlines(userId),
