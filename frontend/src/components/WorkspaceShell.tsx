@@ -23,6 +23,7 @@ import {
   MessageSquarePlus,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { AssistantChatbot } from '@/components/AssistantChatbot';
 import { FeedbackModal } from '@/components/FeedbackModal';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
 import {
@@ -372,6 +373,8 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
         isOpen={isFeedbackOpen}
         onClose={() => setIsFeedbackOpen(false)}
       />
+
+      <AssistantChatbot onOpenFeedback={() => setIsFeedbackOpen(true)} />
     </div>
   );
 };
